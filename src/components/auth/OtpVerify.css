@@ -1,0 +1,80 @@
+.otp-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+}
+
+.otp-inputs {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.otp-input {
+  width: 45px;
+  height: 50px;
+  font-size: 24px;
+  text-align: center;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background-color: #f9f9f9;
+  color: #000; /* Ensure text is visible */
+  transition: all 0.3s ease;
+}
+
+.otp-input:focus {
+  border-color: #ff5a3c; /* Assuming a theme color based on existing classes like theme-btn-1 */
+  outline: none;
+  box-shadow: 0 0 5px rgba(255, 90, 60, 0.3);
+  background-color: #fff;
+}
+
+.verify-btn {
+  width: 100%;
+  padding: 12px;
+  background-color: #ff5a3c;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.verify-btn:hover {
+  background-color: #e04f33;
+}
+
+.resend-text {
+  font-size: 14px;
+  color: #666;
+}
+
+.resend-link {
+  color: #ff5a3c;
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: none;
+  margin-left: 5px;
+}
+
+.resend-link:hover {
+  text-decoration: underline;
+}
+
+.change-number-btn {
+  background: none;
+  border: none;
+  color: #007bff;
+  font-size: 14px;
+  cursor: pointer;
+  margin-top: 10px;
+  text-decoration: underline;
+}
+
+.change-number-btn:hover {
+  color: #0056b3;
+}

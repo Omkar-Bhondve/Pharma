@@ -1,0 +1,10 @@
+/* React App Global Styles - Template CSS is loaded via index.html */
+
+/* Add any React-specific global overrides here if needed */
+.menu-icon > a::before {
+    display: none;
+}
+.header-bottom-area .row .col{
+    /* align-items: center; */
+    /* width: 100%; */
+}
