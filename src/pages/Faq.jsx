@@ -10,37 +10,11 @@ export default function Faq() {
     return (
         <>
 
-    {/*[if lte IE 9]>
-        <p className="browserupgrade">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience and security.</p>
-    <![endif]*/}
-
-    {/* Add your site or application content here */}
-
-{/* Body main wrapper start */}
+  
 <div className="body-wrapper">
 
-    {/* BREADCRUMB AREA START */}
-    <div className="ltn__breadcrumb-area text-left bg-overlay-white-30 bg-image "  data-bs-bg="img/bg/14.jpg">
-        <div className="container">
-            <div className="row">
-                <div className="col-lg-12">
-                    <div className="ltn__breadcrumb-inner">
-                        <h1 className="page-title">Frequently asked questions</h1>
-                        <div className="ltn__breadcrumb-list">
-                            <ul>
-                                <li><Link to="/"><span className="ltn__secondary-color"><i className="fas fa-home"></i></span> Home</Link></li>
-                                <li>FAQ</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    {/* BREADCRUMB AREA END */}
-
-    {/* FAQ AREA START (faq-2) (ID > accordion_2) */}
-    <div className="ltn__faq-area mb-100">
+ 
+    <div className="ltn__faq-area mt-30 mb-120">
         <div className="container">
             <div className="row">
                 <div className="col-lg-8">

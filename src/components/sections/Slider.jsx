@@ -126,7 +126,6 @@ export default function Slider({ category }) {
         <div className="row">
           <div className="col-lg-12">
             <div className="section-title-area ltn__section-title-2--- text-left">
-           
               <h1 className="section-title fs-3">{category}</h1>
             </div>
           </div>
@@ -247,9 +246,6 @@ export default function Slider({ category }) {
                     e.currentTarget.style.borderColor = "#f0f0f0";
                   }}
                 >
-         
-                
-
                   {/* Wishlist Icon */}
                   <div
                     style={{
@@ -271,7 +267,7 @@ export default function Slider({ category }) {
 
                   {/* Image */}
                   <div className="product-img mb-3 mt-4 text-center">
-                    <Link to={`/product-details`}>
+                    <Link to={`/product-details/${product.id}`}>
                       <img
                         src={product.image}
                         alt={product.name}

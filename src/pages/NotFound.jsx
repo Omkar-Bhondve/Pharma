@@ -1,99 +1,105 @@
-import React, { useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import "./NotFound.css";
 
 export default function NotFound() {
-    useEffect(() => {
-        const event = new Event('page-loaded');
-        window.dispatchEvent(event);
-    }, []);
+  const navigate = useNavigate();
 
-    return (
-        <>
+  useEffect(() => {
+    const event = new Event("page-loaded");
+    window.dispatchEvent(event);
+  }, []);
 
-    {/*[if lte IE 9]>
-        <p className="browserupgrade">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience and security.</p>
-    <![endif]*/}
+  const handleGoHome = () => {
+    navigate("/");
+  };
 
-    {/* Add your site or application content here */}
+  const handleGoBack = () => {
+    navigate(-1);
+  };
 
-{/* Body main wrapper start */}
-<div className="body-wrapper">
-
-    {/* BREADCRUMB AREA START */}
-    <div className="ltn__breadcrumb-area text-left bg-overlay-white-30 bg-image "  data-bs-bg="img/bg/14.jpg">
-        <div className="container">
-            <div className="row">
-                <div className="col-lg-12">
-                    <div className="ltn__breadcrumb-inner">
-                        <h1 className="page-title">404 Page</h1>
-                        <div className="ltn__breadcrumb-list">
-                            <ul>
-                                <li><Link to="/"><span className="ltn__secondary-color"><i className="fas fa-home"></i></span> Home</Link></li>
-                                <li>404</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </div>
+  return (
+    <div className="not-found-wrapper">
+      <div className="not-found-container">
+        {/* Animated Background Elements */}
+        <div className="background-shapes">
+          <div className="shape shape-1"></div>
+          <div className="shape shape-2"></div>
+          <div className="shape shape-3"></div>
+          <div className="shape shape-4"></div>
         </div>
-    </div>
-    {/* BREADCRUMB AREA END */}
 
-    {/* 404 area start */}
-    <div className="ltn__404-area ltn__404-area-1 mb-120">
-        <div className="container">
-            <div className="row">
-                <div className="col-lg-12">
-                    <div className="error-404-inner text-center">
-                        <div className="error-img mb-30">
-                            <img src="/img/others/error-1.png" alt="#" />
-                        </div>
-                        <h1 className="error-404-title d-none">404</h1>
-                        <h2>Page Not Found!</h2>
-                        {/* <h3>Oops! Looks like something going rong</h3> */}
-                        <p>Oops! The page you are looking for does not exist. It might have been moved or deleted.</p>
-                        <div className="btn-wrapper">
-                            <Link to="/" className="btn btn-transparent"><i className="fas fa-long-arrow-alt-left"></i> BACK TO HOME</Link>
-                        </div>
-                    </div>
+        {/* Main Content */}
+        <div className="not-found-content">
+          {/* 404 Number with Animation */}
+          <div className="error-number">
+            <span className="digit digit-4-1">4</span>
+            <span className="digit digit-0">
+              <div className="zero-circle">
+                <div className="magnifying-glass">
+                  <div className="glass-handle"></div>
                 </div>
+              </div>
+            </span>
+            <span className="digit digit-4-2">4</span>
+          </div>
+
+          {/* Error Message */}
+          <div className="error-message">
+            <h1 className="error-title">Oops! Page Not Found</h1>
+            <p className="error-description">
+              The page you're looking for seems to have wandered off into the
+              digital void. Don't worry, even the best explorers get lost
+              sometimes!
+            </p>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="error-actions">
+            <button onClick={handleGoHome} className="btn-primary-404">
+              <i className="fas fa-home"></i>
+              <span>Back to Home</span>
+            </button>
+            <button onClick={handleGoBack} className="btn-secondary-404">
+              <i className="fas fa-arrow-left"></i>
+              <span>Go Back</span>
+            </button>
+          </div>
+
+          {/* Quick Links */}
+          <div className="quick-links">
+            <p className="quick-links-title">Or try these popular pages:</p>
+            <div className="links-grid">
+              <Link to="/shop" className="quick-link">
+                <i className="fas fa-shopping-bag"></i>
+                <span>Shop</span>
+              </Link>
+              <Link to="/cart" className="quick-link">
+                <i className="fas fa-shopping-cart"></i>
+                <span>Cart</span>
+              </Link>
+              <Link to="/account" className="quick-link">
+                <i className="fas fa-user"></i>
+                <span>Account</span>
+              </Link>
+              <Link to="/contact" className="quick-link">
+                <i className="fas fa-envelope"></i>
+                <span>Contact</span>
+              </Link>
             </div>
+          </div>
         </div>
-    </div>
-    {/* 404 area end */}
 
-    {/* CALL TO ACTION START (call-to-action-6) */}
-    <div className="ltn__call-to-action-area call-to-action-6 before-bg-bottom" data-bs-bg="img/1.jpg--">
-        <div className="container">
-            <div className="row">
-                <div className="col-lg-12">
-                    <div className="call-to-action-inner call-to-action-inner-6 ltn__secondary-bg position-relative text-center---">
-                        <div className="coll-to-info text-color-white">
-                            <h1>Buy medical disposable face mask <br /> to protect your loved ones</h1>
-                        </div>
-                        <div className="btn-wrapper">
-                            <Link className="btn btn-effect-3 btn-white" to="/shop">Explore Products <i className="icon-next"></i></Link>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        {/* Floating Elements */}
+        <div className="floating-elements">
+          <div className="float-item float-1">🔍</div>
+          <div className="float-item float-2">📦</div>
+          <div className="float-item float-3">🏠</div>
+          <div className="float-item float-4">❓</div>
+          <div className="float-item float-5">💊</div>
+          <div className="float-item float-6">🛒</div>
         </div>
+      </div>
     </div>
-    {/* CALL TO ACTION END */}
-
-    {/* FOOTER AREA START */}
-    
-
-</div>
-{/* Body main wrapper end */}
-
-
-    {/* All JS Plugins */}
-    
-    {/* Main JS */}
-    
-  
-
-        </>
-    );
+  );
 }

@@ -9,38 +9,10 @@ export default function Contact() {
 
     return (
         <>
-
-    {/*[if lte IE 9]>
-        <p className="browserupgrade">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience and security.</p>
-    <![endif]*/}
-
-    {/* Add your site or application content here */}
-
-{/* Body main wrapper start */}
 <div className="body-wrapper">
 
-    {/* BREADCRUMB AREA START */}
-    <div className="ltn__breadcrumb-area text-left bg-overlay-white-30 bg-image "  data-bs-bg="img/bg/14.jpg">
-        <div className="container">
-            <div className="row">
-                <div className="col-lg-12">
-                    <div className="ltn__breadcrumb-inner">
-                        <h1 className="page-title">Contact Us</h1>
-                        <div className="ltn__breadcrumb-list">
-                            <ul>
-                                <li><Link to="/"><span className="ltn__secondary-color"><i className="fas fa-home"></i></span> Home</Link></li>
-                                <li>Contact</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    {/* BREADCRUMB AREA END */}
-
-    {/* CONTACT ADDRESS AREA START */}
-    <div className="ltn__contact-address-area mb-90">
+   
+    <div className="ltn__contact-address-area mt-30 mb-120">
         <div className="container">
             <div className="row">
                 <div className="col-lg-4">

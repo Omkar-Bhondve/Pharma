@@ -1,7 +1,13 @@
 import React, { useState, useRef, useEffect } from "react";
 import "./OtpVerify.css";
 
-const OtpVerify = ({ onVerify, onResend, phoneNumber, onChangeNumber }) => {
+const OtpVerify = ({
+  onVerify,
+  onResend,
+  phoneNumber,
+  onChangeNumber,
+  loading,
+}) => {
   const [otp, setOtp] = useState(new Array(6).fill(""));
   const inputRefs = useRef([]);
 
@@ -60,15 +66,22 @@ const OtpVerify = ({ onVerify, onResend, phoneNumber, onChangeNumber }) => {
           ))}
         </div>
 
-        <button type="submit" className="verify-btn mb-3">
-          VERIFY & PROCEED
+        <button type="submit" className="verify-btn mb-3" disabled={loading}>
+          {loading ? "VERIFYING..." : "VERIFY & PROCEED"}
         </button>
       </form>
 
       <div className="resend-text">
         Didn't receive code?{" "}
-        <span className="resend-link" onClick={onResend}>
-          Resend
+        <span
+          className={`resend-link ${loading ? "disabled" : ""}`}
+          onClick={loading ? null : onResend}
+          style={{
+            opacity: loading ? 0.5 : 1,
+            cursor: loading ? "not-allowed" : "pointer",
+          }}
+        >
+          {loading ? "Sending..." : "Resend"}
         </span>
       </div>
 

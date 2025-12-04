@@ -1,543 +1,428 @@
 import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { addToCart } from "../redux/slices/cartSlice";
+import { toast } from "react-toastify";
+import { products } from "../data/products";
+import "./ProductDetails.css";
 
-const productData = {
-  id: 1,
-  title: "Premium Hand Sanitizer (500ml)",
-  price: 49.0,
-  originalPrice: 65.0,
-  rating: 4.5,
-  reviewCount: 95,
-  sku: "12345",
-  categories: ["Health", "Sanitizer", "Safety"],
-  description:
-    "Keep yourself and your family safe with our premium hand sanitizer. Formulated with 70% alcohol to effectively kill 99.9% of germs and bacteria. Enriched with Aloe Vera and Vitamin E to keep your hands soft and moisturized even after frequent use.",
-  images: [
-    "/img/product/1.png",
-    "/img/product/2.png",
-    "/img/product/3.png",
-    "/img/product/4.png",
-    "/img/product/5.png",
-  ],
-  reviews: [
-    {
-      id: 1,
-      user: "Adam Smit",
-      rating: 5,
-      date: "September 3, 2020",
-      comment:
-        "Excellent product! Doesn't dry out my hands like other sanitizers.",
-      img: "/img/testimonial/1.jpg",
-    },
-    {
-      id: 2,
-      user: "Sarah Jones",
-      rating: 4,
-      date: "September 5, 2020",
-      comment: "Good value for money. Fast delivery.",
-      img: "/img/testimonial/2.jpg",
-    },
-  ],
-};
-
-const relatedProducts = [
-  {
-    id: 101,
-    title: "Digital Stethoscope",
-    price: 149.0,
-    oldPrice: 162.0,
-    img: "/img/product/7.png",
-    badge: "New",
-  },
-  {
-    id: 102,
-    title: "Thermometer Gun",
-    price: 62.0,
-    oldPrice: 85.0,
-    img: "/img/product/8.png",
-    badge: "Sale",
-  },
-  {
-    id: 103,
-    title: "Cosmetic Containers",
-    price: 75.0,
-    oldPrice: 92.0,
-    img: "/img/product/9.png",
-    badge: "Hot",
-  },
-  {
-    id: 104,
-    title: "Blue Hand Gloves",
-    price: 15.0,
-    oldPrice: 20.0,
-    img: "/img/product/5.png",
-    badge: "",
-  },
-];
-
-export default function ProductDetails() {
-  const [selectedImage, setSelectedImage] = useState(productData.images[0]);
+function ProductDetails() {
+  const { id } = useParams();
+  const dispatch = useDispatch();
+  const [product, setProduct] = useState(null);
+  const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState("description");
+  const [relatedProducts, setRelatedProducts] = useState([]);
 
   useEffect(() => {
-    const event = new Event("page-loaded");
-    window.dispatchEvent(event);
-    window.scrollTo(0, 0);
-  }, []);
+    // Find the product by ID
+    const foundProduct = products.find((p) => p.id === parseInt(id));
+    setProduct(foundProduct);
 
-  const handleQuantityChange = (amount) => {
-    const newQty = quantity + amount;
-    if (newQty >= 1) {
-      setQuantity(newQty);
+    // Get related products (same category, different product)
+    if (foundProduct) {
+      const related = products
+        .filter(
+          (p) =>
+            p.id !== foundProduct.id &&
+            p.categories.some((cat) => foundProduct.categories.includes(cat))
+        )
+        .slice(0, 4);
+      setRelatedProducts(related);
+    }
+
+    // Scroll to top
+    window.scrollTo(0, 0);
+  }, [id]);
+
+  if (!product) {
+    return (
+      <div className="product-loading">
+        <div className="loading-spinner"></div>
+        <p>Loading product details...</p>
+      </div>
+    );
+  }
+
+  const discount = Math.round(
+    ((product.originalPrice - product.price) / product.originalPrice) * 100
+  );
+
+  const handleQuantityChange = (type) => {
+    if (type === "increment") {
+      setQuantity((prev) => prev + 1);
+    } else if (type === "decrement" && quantity > 1) {
+      setQuantity((prev) => prev - 1);
     }
   };
 
   const handleAddToCart = () => {
-    alert(`Added ${quantity} x ${productData.title} to cart!`);
+    dispatch(
+      addToCart({
+        id: product.id,
+        title: product.title,
+        price: product.price,
+        images: product.images,
+        quantity: quantity,
+      })
+    );
+    toast.success(`${quantity} x ${product.title} added to cart!`, {
+      position: "top-right",
+      autoClose: 2000,
+    });
   };
 
-  const handleBuyNow = () => {
-    alert(`Proceeding to checkout with ${quantity} x ${productData.title}`);
+  const renderStars = (rating) => {
+    const stars = [];
+    const fullStars = Math.floor(rating);
+    const hasHalfStar = rating % 1 !== 0;
+
+    for (let i = 0; i < fullStars; i++) {
+      stars.push(<i key={`full-${i}`} className="fas fa-star"></i>);
+    }
+    if (hasHalfStar) {
+      stars.push(<i key="half" className="fas fa-star-half-alt"></i>);
+    }
+    const emptyStars = 5 - Math.ceil(rating);
+    for (let i = 0; i < emptyStars; i++) {
+      stars.push(<i key={`empty-${i}`} className="far fa-star"></i>);
+    }
+    return stars;
   };
 
   return (
-    <div className="body-wrapper">
-      <div className="ltn__shop-details-area mt-50 pb-85">
+    <div className="product-details-page">
+      {/* Breadcrumb */}
+      <div className="breadcrumb-section">
         <div className="container">
-          <div className="row">
-            <div className="col-lg-8 col-md-12">
-              <div className="ltn__shop-details-inner mb-60">
-                <div className="row">
-                  {/* Image Gallery */}
-                  <div className="col-md-6">
-                    <div className="ltn__shop-details-img-gallery">
-                      <div className="ltn__shop-details-large-img mb-20">
-                        <div className="single-large-img">
-                          <img
-                            src={selectedImage}
-                            alt="Product"
-                            style={{
-                              borderRadius: "10px",
-                              border: "1px solid #eee",
-                            }}
-                          />
-                        </div>
-                      </div>
-                      <div
-                        className="ltn__shop-details-small-img d-flex"
-                        style={{
-                          gap: "10px",
-                          overflowX: "auto",
-                          paddingBottom: "10px",
-                        }}
-                      >
-                        {productData.images.map((img, index) => (
-                          <div
-                            key={index}
-                            className="single-small-img"
-                            onClick={() => setSelectedImage(img)}
-                            style={{
-                              cursor: "pointer",
-                              border:
-                                selectedImage === img
-                                  ? "2px solid #ff5a3c"
-                                  : "1px solid #eee",
-                              borderRadius: "5px",
-                              minWidth: "80px",
-                            }}
-                          >
-                            <img
-                              src={img}
-                              alt={`Thumbnail ${index + 1}`}
-                              style={{ width: "100%", borderRadius: "3px" }}
-                            />
-                          </div>
-                        ))}
-                      </div>
+          <nav className="breadcrumb-nav">
+            <Link to="/">Home</Link>
+            <span className="separator">/</span>
+            <Link to="/shop">Shop</Link>
+            <span className="separator">/</span>
+            <span className="current">{product.title}</span>
+          </nav>
+        </div>
+      </div>
+
+      {/* Main Product Section */}
+      <div className="product-main-section">
+        <div className="container">
+          <div className="product-grid">
+            {/* Image Gallery */}
+            <div className="product-gallery">
+              <div className="main-image-container">
+                {product.badge && (
+                  <span
+                    className={`product-badge ${product.badge.toLowerCase()}`}
+                  >
+                    {product.badge}
+                  </span>
+                )}
+                <img
+                  src={product.images[selectedImage]}
+                  alt={product.title}
+                  className="main-product-image"
+                />
+              </div>
+
+              {product.images.length > 1 && (
+                <div className="thumbnail-gallery">
+                  {product.images.map((img, index) => (
+                    <div
+                      key={index}
+                      className={`thumbnail ${selectedImage === index ? "active" : ""}`}
+                      onClick={() => setSelectedImage(index)}
+                    >
+                      <img src={img} alt={`${product.title} ${index + 1}`} />
                     </div>
-                  </div>
+                  ))}
+                </div>
+              )}
+            </div>
 
-                  {/* Product Info */}
-                  <div className="col-md-6">
-                    <div className="modal-product-info shop-details-info pl-0">
-                      <div className="product-ratting">
-                        <ul>
-                          {[...Array(5)].map((_, i) => (
-                            <li key={i}>
-                              <i
-                                className={
-                                  i < Math.floor(productData.rating)
-                                    ? "fas fa-star"
-                                    : i < productData.rating
-                                      ? "fas fa-star-half-alt"
-                                      : "far fa-star"
-                                }
-                              ></i>
-                            </li>
-                          ))}
-                          <li className="review-total">
-                            {" "}
-                            ({productData.reviewCount} Reviews)
-                          </li>
-                        </ul>
-                      </div>
-                      <h3>{productData.title}</h3>
-                      <div className="product-price">
-                        <span>${productData.price.toFixed(2)}</span>
-                        <del>${productData.originalPrice.toFixed(2)}</del>
-                      </div>
-                      <div className="modal-product-meta ltn__product-details-menu-1">
-                        <ul>
-                          <li>
-                            <strong>Categories:</strong>
-                            <span>
-                              {productData.categories.map((cat, i) => (
-                                <Link key={i} to="#">
-                                  {cat}
-                                  {i < productData.categories.length - 1
-                                    ? ", "
-                                    : ""}
-                                </Link>
-                              ))}
-                            </span>
-                          </li>
-                        </ul>
-                      </div>
+            {/* Product Info */}
+            <div className="product-info">
+              <h1 className="product-title">{product.title}</h1>
 
-                      <div className="ltn__product-details-menu-2">
-                        <ul>
-                          <li>
-                            <div className="cart-plus-minus">
-                              <div
-                                className="dec qtybutton"
-                                onClick={() => handleQuantityChange(-1)}
-                              >
-                                -
-                              </div>
-                              <input
-                                type="text"
-                                value={quantity}
-                                name="qtybutton"
-                                className="cart-plus-minus-box"
-                                readOnly
-                              />
-                              <div
-                                className="inc qtybutton "
-                                onClick={() => handleQuantityChange(1)}
-                              >
-                                +
-                              </div>
-                            </div>
-                          </li>
-                          <li>
-                            <Link
-                              to="#"
-                              className="theme-btn-1 btn btn-effect-1"
-                              title="Add to Cart"
-                              onClick={handleAddToCart}
-                            >
-                              <i className="fas fa-shopping-cart"></i>
-                              <span>ADD TO CART</span>
-                            </Link>
-                          </li>
-                          <li>
-                            <Link
-                              to="#"
-                              className="theme-btn-2 btn btn-effect-2"
-                              title="Buy Now"
-                              onClick={handleBuyNow}
-                            >
-                              <i className="fas fa-money-bill"></i>
-                              <span>BUY NOW</span>
-                            </Link>
-                          </li>
-                        </ul>
-                      </div>
-
-                      <div className="ltn__product-details-menu-3"></div>
-                      <hr />
-                      <div className="ltn__social-media">
-                        <ul>
-                          <li>Share:</li>
-                          <li>
-                            <Link to="#" title="Facebook">
-                              <i className="fab fa-facebook-f"></i>
-                            </Link>
-                          </li>
-                          <li>
-                            <Link to="#" title="Twitter">
-                              <i className="fab fa-twitter"></i>
-                            </Link>
-                          </li>
-                          <li>
-                            <Link to="#" title="Linkedin">
-                              <i className="fab fa-linkedin"></i>
-                            </Link>
-                          </li>
-                        </ul>
-                      </div>
-                      <hr />
-                      <div className="ltn__safe-checkout">
-                        <h5>Guaranteed Safe Checkout</h5>
-                        <img
-                          src="/img/icons/payment-2.png"
-                          alt="Payment Image"
-                        />
-                      </div>
-                    </div>
-                  </div>
+              <div className="product-meta">
+                <div className="rating-section">
+                  <div className="stars">{renderStars(product.rating)}</div>
+                  <span className="rating-text">
+                    {product.rating} ({product.reviewCount} reviews)
+                  </span>
+                </div>
+                <div className="sku">
+                  SKU: <span>{product.sku}</span>
                 </div>
               </div>
 
-              {/* Tabs: Description & Reviews */}
-              <div className="ltn__shop-details-tab-inner ltn__shop-details-tab-inner-2">
-                <div className="ltn__shop-details-tab-menu">
-                  <div className="nav">
-                    <button
-                      className={`nav-link ${activeTab === "description" ? "active show" : ""}`}
-                      onClick={() => setActiveTab("description")}
-                      style={{
-                        border: "none",
-                        background: "none",
-                        cursor: "pointer",
-                        fontSize: "18px",
-                        fontWeight: "600",
-                        marginRight: "20px",
-                        color:
-                          activeTab === "description" ? "#ff5a3c" : "#071c1f",
-                      }}
-                    >
-                      Description
-                    </button>
-                    <button
-                      className={`nav-link ${activeTab === "reviews" ? "active show" : ""}`}
-                      onClick={() => setActiveTab("reviews")}
-                      style={{
-                        border: "none",
-                        background: "none",
-                        cursor: "pointer",
-                        fontSize: "18px",
-                        fontWeight: "600",
-                        color: activeTab === "reviews" ? "#ff5a3c" : "#071c1f",
-                      }}
-                    >
-                      Reviews
-                    </button>
+              <div className="price-section">
+                <div className="current-price">${product.price.toFixed(2)}</div>
+                {product.originalPrice > product.price && (
+                  <>
+                    <div className="original-price">
+                      ${product.originalPrice.toFixed(2)}
+                    </div>
+                    <div className="discount-badge">Save {discount}%</div>
+                  </>
+                )}
+              </div>
+
+              <div className="product-description-short">
+                <p>{product.description}</p>
+              </div>
+
+              <div className="categories-section">
+                <span className="label">Categories:</span>
+                <div className="category-tags">
+                  {product.categories.map((cat, index) => (
+                    <span key={index} className="category-tag">
+                      {cat}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="quantity-cart-section">
+                <div className="quantity-selector">
+                  <button
+                    className="qty-btn"
+                    onClick={() => handleQuantityChange("decrement")}
+                  >
+                    <i className="fas fa-minus"></i>
+                  </button>
+                  <input
+                    type="number"
+                    value={quantity}
+                    readOnly
+                    className="qty-input"
+                  />
+                  <button
+                    className="qty-btn"
+                    onClick={() => handleQuantityChange("increment")}
+                  >
+                    <i className="fas fa-plus"></i>
+                  </button>
+                </div>
+
+                <button className="add-to-cart-btn" onClick={handleAddToCart}>
+                  <i className="fas fa-shopping-cart"></i>
+                  Add to Cart
+                </button>
+
+                <button className="wishlist-btn">
+                  <i className="far fa-heart"></i>
+                </button>
+              </div>
+
+              <div className="product-features">
+                <div className="feature-item">
+                  <i className="fas fa-shipping-fast"></i>
+                  <div>
+                    <strong>Free Shipping</strong>
+                    <span>On orders over $50</span>
                   </div>
                 </div>
-                <div className="tab-content">
-                  {activeTab === "description" && (
-                    <div className="tab-pane fade active show">
-                      <div className="ltn__shop-details-tab-content-inner">
-                        <h4 className="title-2">Product Description</h4>
-                        <p>{productData.description}</p>
-                        <p>
-                          Lorem ipsum dolor sit amet, consectetur adipisicing
-                          elit, sed do eiusmod tempor incididunt ut labore et
-                          dolore magna aliqua. Ut enim ad minim veniam, quis
-                          nostrud exercitation ullamco laboris nisi ut aliquip
-                          ex ea commodo consequat.
-                        </p>
-                      </div>
-                    </div>
-                  )}
-                  {activeTab === "reviews" && (
-                    <div className="tab-pane fade active show">
-                      <div className="ltn__shop-details-tab-content-inner">
-                        <h4 className="title-2">Customer Reviews</h4>
-                        <div className="product-ratting">
-                          <ul>
-                            <li>
-                              <i className="fas fa-star"></i>
-                            </li>
-                            <li>
-                              <i className="fas fa-star"></i>
-                            </li>
-                            <li>
-                              <i className="fas fa-star"></i>
-                            </li>
-                            <li>
-                              <i className="fas fa-star"></i>
-                            </li>
-                            <li>
-                              <i className="fas fa-star-half-alt"></i>
-                            </li>
-                            <li className="review-total">
-                              {" "}
-                              ( {productData.reviewCount} Reviews )
-                            </li>
-                          </ul>
-                        </div>
-                        <hr />
-                        <div className="ltn__comment-area mb-30">
-                          <div className="ltn__comment-inner">
-                            <ul>
-                              {productData.reviews.map((review) => (
-                                <li key={review.id}>
-                                  <div className="ltn__comment-item clearfix">
-                                    <div className="ltn__commenter-img">
-                                      <img src={review.img} alt="Image" />
-                                    </div>
-                                    <div className="ltn__commenter-comment">
-                                      <h6>
-                                        <Link to="#">{review.user}</Link>
-                                      </h6>
-                                      <div className="product-ratting">
-                                        <ul>
-                                          {[...Array(5)].map((_, i) => (
-                                            <li key={i}>
-                                              <i
-                                                className={
-                                                  i < review.rating
-                                                    ? "fas fa-star"
-                                                    : "far fa-star"
-                                                }
-                                              ></i>
-                                            </li>
-                                          ))}
-                                        </ul>
-                                      </div>
-                                      <p>{review.comment}</p>
-                                      <span className="ltn__comment-reply-btn">
-                                        {review.date}
-                                      </span>
-                                    </div>
-                                  </div>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
+                <div className="feature-item">
+                  <i className="fas fa-undo"></i>
+                  <div>
+                    <strong>Easy Returns</strong>
+                    <span>30-day return policy</span>
+                  </div>
+                </div>
+                <div className="feature-item">
+                  <i className="fas fa-shield-alt"></i>
+                  <div>
+                    <strong>Secure Payment</strong>
+                    <span>100% secure checkout</span>
+                  </div>
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
 
-            {/* Sidebar */}
-            <div className="col-lg-4">
-              <aside className="sidebar ltn__shop-sidebar ltn__right-sidebar">
-                <div className="widget ltn__top-rated-product-widget">
-                  <h4 className="ltn__widget-title ltn__widget-title-border">
-                    Top Rated Product
-                  </h4>
+      {/* Tabs Section */}
+      <div className="product-tabs-section">
+        <div className="container">
+          <div className="tabs-header">
+            <button
+              className={`tab-btn ${activeTab === "description" ? "active" : ""}`}
+              onClick={() => setActiveTab("description")}
+            >
+              Description
+            </button>
+            <button
+              className={`tab-btn ${activeTab === "reviews" ? "active" : ""}`}
+              onClick={() => setActiveTab("reviews")}
+            >
+              Reviews ({product.reviewCount})
+            </button>
+            <button
+              className={`tab-btn ${activeTab === "info" ? "active" : ""}`}
+              onClick={() => setActiveTab("info")}
+            >
+              Additional Info
+            </button>
+          </div>
+
+          <div className="tabs-content">
+            {activeTab === "description" && (
+              <div className="tab-panel description-panel">
+                <h3>Product Description</h3>
+                <p>{product.description}</p>
+                <div className="description-features">
+                  <h4>Key Features:</h4>
                   <ul>
-                    {relatedProducts.slice(0, 3).map((prod) => (
-                      <li key={prod.id}>
-                        <div className="top-rated-product-item clearfix">
-                          <div className="top-rated-product-img">
-                            <Link to="/product-details">
-                              <img src={prod.img} alt="#" />
-                            </Link>
-                          </div>
-                          <div className="top-rated-product-info">
-                            <div className="product-ratting">
-                              <ul>
-                                <li>
-                                  <i className="fas fa-star"></i>
-                                </li>
-                                <li>
-                                  <i className="fas fa-star"></i>
-                                </li>
-                                <li>
-                                  <i className="fas fa-star"></i>
-                                </li>
-                                <li>
-                                  <i className="fas fa-star"></i>
-                                </li>
-                                <li>
-                                  <i className="fas fa-star"></i>
-                                </li>
-                              </ul>
-                            </div>
-                            <h6>
-                              <Link to="/product-details">{prod.title}</Link>
-                            </h6>
-                            <div className="product-price">
-                              <span>${prod.price.toFixed(2)}</span>
-                              <del>${prod.oldPrice.toFixed(2)}</del>
-                            </div>
-                          </div>
-                        </div>
-                      </li>
-                    ))}
+                    <li>Premium quality materials</li>
+                    <li>Tested and certified</li>
+                    <li>Long-lasting durability</li>
+                    <li>Easy to use</li>
+                    <li>Suitable for daily use</li>
                   </ul>
                 </div>
-                <div className="widget ltn__banner-widget">
-                  <Link to="/shop">
-                    <img src="/img/banner/2.jpg" alt="#" />
-                  </Link>
+              </div>
+            )}
+
+            {activeTab === "reviews" && (
+              <div className="tab-panel reviews-panel">
+                <div className="reviews-summary">
+                  <div className="rating-overview">
+                    <div className="rating-score">{product.rating}</div>
+                    <div className="rating-stars">
+                      {renderStars(product.rating)}
+                    </div>
+                    <div className="rating-count">
+                      Based on {product.reviewCount} reviews
+                    </div>
+                  </div>
                 </div>
-              </aside>
-            </div>
+
+                {product.reviews && product.reviews.length > 0 ? (
+                  <div className="reviews-list">
+                    {product.reviews.map((review) => (
+                      <div key={review.id} className="review-item">
+                        <div className="review-header">
+                          <img
+                            src={review.img}
+                            alt={review.user}
+                            className="reviewer-img"
+                          />
+                          <div className="reviewer-info">
+                            <h4>{review.user}</h4>
+                            <div className="review-meta">
+                              <div className="review-stars">
+                                {renderStars(review.rating)}
+                              </div>
+                              <span className="review-date">{review.date}</span>
+                            </div>
+                          </div>
+                        </div>
+                        <p className="review-comment">{review.comment}</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="no-reviews">
+                    <i className="far fa-comment-dots"></i>
+                    <p>No reviews yet. Be the first to review this product!</p>
+                  </div>
+                )}
+
+                <div className="write-review-section">
+                  <h3>Write a Review</h3>
+                  <button className="write-review-btn">
+                    <i className="fas fa-pen"></i>
+                    Write Your Review
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {activeTab === "info" && (
+              <div className="tab-panel info-panel">
+                <h3>Additional Information</h3>
+                <table className="info-table">
+                  <tbody>
+                    <tr>
+                      <td className="info-label">SKU</td>
+                      <td>{product.sku}</td>
+                    </tr>
+                    <tr>
+                      <td className="info-label">Categories</td>
+                      <td>{product.categories.join(", ")}</td>
+                    </tr>
+                    <tr>
+                      <td className="info-label">Availability</td>
+                      <td>
+                        <span className="in-stock">In Stock</span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="info-label">Shipping</td>
+                      <td>Free shipping on orders over $50</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         </div>
       </div>
 
       {/* Related Products */}
-      <div className="ltn__product-slider-area ltn__product-gutter pb-70">
-        <div className="container">
-          <div className="row">
-            <div className="col-lg-12">
-              <div className="section-title-area ltn__section-title-2">
-                <h4 className="title-2">
-                  Related Products<span>.</span>
-                </h4>
-              </div>
+      {relatedProducts.length > 0 && (
+        <div className="related-products-section">
+          <div className="container">
+            <h2 className="section-title">Related Products</h2>
+            <div className="related-products-grid">
+              {relatedProducts.map((relatedProduct) => (
+                <Link
+                  to={`/product-details/${relatedProduct.id}`}
+                  key={relatedProduct.id}
+                  className="related-product-card"
+                >
+                  {relatedProduct.badge && (
+                    <span
+                      className={`product-badge ${relatedProduct.badge.toLowerCase()}`}
+                    >
+                      {relatedProduct.badge}
+                    </span>
+                  )}
+                  <div className="related-product-image">
+                    <img
+                      src={relatedProduct.images[0]}
+                      alt={relatedProduct.title}
+                    />
+                  </div>
+                  <div className="related-product-info">
+                    <h3>{relatedProduct.title}</h3>
+                    <div className="related-product-rating">
+                      {renderStars(relatedProduct.rating)}
+                      <span>({relatedProduct.reviewCount})</span>
+                    </div>
+                    <div className="related-product-price">
+                      <span className="price">
+                        ${relatedProduct.price.toFixed(2)}
+                      </span>
+                      {relatedProduct.originalPrice > relatedProduct.price && (
+                        <span className="original">
+                          ${relatedProduct.originalPrice.toFixed(2)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </Link>
+              ))}
             </div>
           </div>
-          <div className="row">
-            {relatedProducts.map((prod) => (
-              <div className="col-lg-3 col-md-4 col-sm-6 col-12" key={prod.id}>
-                <div className="ltn__product-item ltn__product-item-3 text-center">
-                  <div className="product-img">
-                    <Link to="/product-details">
-                      <img src={prod.img} alt="#" />
-                    </Link>
-                    {prod.badge && (
-                      <div className="product-badge">
-                        <ul>
-                          <li className="sale-badge">{prod.badge}</li>
-                        </ul>
-                      </div>
-                    )}
-                    <div className="product-hover-action">
-                      <ul>
-                        <li>
-                          <Link to="#" title="Quick View">
-                            <i className="far fa-eye"></i>
-                          </Link>
-                        </li>
-                        <li>
-                          <Link to="#" title="Add to Cart">
-                            <i className="fas fa-shopping-cart"></i>
-                          </Link>
-                        </li>
-                        <li>
-                          <Link to="#" title="Wishlist">
-                            <i className="far fa-heart"></i>
-                          </Link>
-                        </li>
-                      </ul>
-                    </div>
-                  </div>
-                  <div className="product-info">
-                    <h2 className="product-title">
-                      <Link to="/product-details">{prod.title}</Link>
-                    </h2>
-                    <div className="product-price">
-                      <span>${prod.price.toFixed(2)}</span>
-                      <del>${prod.oldPrice.toFixed(2)}</del>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
+
+export default ProductDetails;

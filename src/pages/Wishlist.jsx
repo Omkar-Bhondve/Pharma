@@ -1,146 +1,138 @@
-import React, { useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect } from "react";
+import { Link } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  removeFromWishlist,
+  clearWishlist,
+} from "../redux/slices/wishlistSlice";
+import { addToCart } from "../redux/slices/cartSlice";
+import { toast } from "react-toastify";
 
 export default function Wishlist() {
-    useEffect(() => {
-        const event = new Event('page-loaded');
-        window.dispatchEvent(event);
-    }, []);
+  const dispatch = useDispatch();
+  const wishlistItems = useSelector((state) => state.wishlist.items);
 
-    return (
-        <>
+  useEffect(() => {
+    const event = new Event("page-loaded");
+    window.dispatchEvent(event);
+  }, []);
 
-    {/*[if lte IE 9]>
-        <p className="browserupgrade">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience and security.</p>
-    <![endif]*/}
+  const handleRemoveFromWishlist = (id) => {
+    dispatch(removeFromWishlist(id));
+    toast.success("Removed from wishlist");
+  };
 
-    {/* Add your site or application content here */}
+  const handleAddToCart = (item) => {
+    dispatch(addToCart(item));
+    toast.success("Added to cart");
+  };
 
-{/* Body main wrapper start */}
-<div className="body-wrapper">
+  const handleClearWishlist = () => {
+    dispatch(clearWishlist());
+    toast.info("Wishlist cleared");
+  };
 
-    {/* BREADCRUMB AREA START */}
-    <div className="ltn__breadcrumb-area text-left bg-overlay-white-30 bg-image "  data-bs-bg="img/bg/14.jpg">
-        <div className="container">
+  return (
+    <>
+      <div className="body-wrapper">
+        {/* WISHLIST AREA START */}
+        <div className="liton__wishlist-area mt-40 mb-120">
+          <div className="container">
             <div className="row">
-                <div className="col-lg-12">
-                    <div className="ltn__breadcrumb-inner">
-                        <h1 className="page-title">Wishlist</h1>
-                        <div className="ltn__breadcrumb-list">
-                            <ul>
-                                <li><Link to="/"><span className="ltn__secondary-color"><i className="fas fa-home"></i></span> Home</Link></li>
-                                <li>Wishlist</li>
-                            </ul>
+              <div className="col-lg-12">
+                <div className="shoping-cart-inner">
+                  <div className="shoping-cart-table table-responsive">
+                    {wishlistItems.length === 0 ? (
+                      <div className="text-center py-5">
+                        <h3>Your wishlist is empty</h3>
+                        <p className="mb-4">
+                          Add items you love to your wishlist
+                        </p>
+                        <Link
+                          to="/shop"
+                          className="theme-btn-1 btn btn-effect-1"
+                        >
+                          Continue Shopping
+                        </Link>
+                      </div>
+                    ) : (
+                      <>
+                        <table className="table">
+                          <tbody>
+                            {wishlistItems.map((item) => (
+                              <tr key={item.id}>
+                                <td className="cart-product-remove">
+                                  <button
+                                    onClick={() =>
+                                      handleRemoveFromWishlist(item.id)
+                                    }
+                                    style={{
+                                      border: "none",
+                                      background: "none",
+                                      cursor: "pointer",
+                                      fontSize: "20px",
+                                    }}
+                                  >
+                                    ×
+                                  </button>
+                                </td>
+                                <td className="cart-product-image">
+                                  <Link to={`/product-details/${item.id}`}>
+                                    <img src={item.image} alt={item.title} />
+                                  </Link>
+                                </td>
+                                <td className="cart-product-info">
+                                  <h4>
+                                    <Link to={`/product-details/${item.id}`}>
+                                      {item.title}
+                                    </Link>
+                                  </h4>
+                                </td>
+                                <td className="cart-product-price">
+                                  ${item.price}
+                                </td>
+                                <td className="cart-product-stock">In Stock</td>
+                                <td className="cart-product-add-cart">
+                                  <button
+                                    className="theme-btn-1 btn btn-effect-1"
+                                    onClick={() => handleAddToCart(item)}
+                                  >
+                                    Add to Cart
+                                  </button>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                        <div className="shoping-cart-total mt-50">
+                          <h4>Cart Totals</h4>
+                          <table className="table">
+                            <tbody>
+                              <tr>
+                                <td>Total Products</td>
+                                <td>{wishlistItems.length}</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                          <div className="btn-wrapper text-right">
+                            <button
+                              className="theme-btn-2 btn btn-effect-2"
+                              onClick={handleClearWishlist}
+                            >
+                              Clear Wishlist
+                            </button>
+                          </div>
                         </div>
-                    </div>
+                      </>
+                    )}
+                  </div>
                 </div>
+              </div>
             </div>
+          </div>
         </div>
-    </div>
-    {/* BREADCRUMB AREA END */}
-
-    {/* WISHLIST AREA START */}
-    <div className="liton__wishlist-area mb-105">
-        <div className="container">
-            <div className="row">
-                <div className="col-lg-12">
-                    <div className="shoping-cart-inner">
-                        <div className="shoping-cart-table table-responsive">
-                            <table className="table">
-                                {/* <thead>
-                                    <th className="cart-product-remove">X</th>
-                                    <th className="cart-product-image">Image</th>
-                                    <th className="cart-product-info">Title</th>
-                                    <th className="cart-product-price">Price</th>
-                                    <th className="cart-product-quantity">Quantity</th>
-                                    <th className="cart-product-subtotal">Subtotal</th>
-                                </thead> */}
-                                <tbody>
-                                    <tr>
-                                        <td className="cart-product-remove">x</td>
-                                        <td className="cart-product-image">
-                                            <Link to="/product-details"><img src="/img/product/1.png" alt="#" /></Link>
-                                        </td>
-                                        <td className="cart-product-info">
-                                            <h4><Link to="/product-details">Digital Stethoscope</Link></h4>
-                                        </td>
-                                        <td className="cart-product-price">$85.00</td>
-                                        <td className="cart-product-stock">In Stock</td>
-                                        <td className="cart-product-add-cart">
-                                            <Link className="submit-button-1" to="#" title="Add to Cart" data-bs-toggle="modal" data-bs-target="#add_to_cart_modal">Add to Cart</Link>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td className="cart-product-remove">x</td>
-                                        <td className="cart-product-image">
-                                            <Link to="/product-details"><img src="/img/product/2.png" alt="#" /></Link>
-                                        </td>
-                                        <td className="cart-product-info">
-                                            <h4><Link to="/product-details">Thermometer Gun</Link></h4>
-                                        </td>
-                                        <td className="cart-product-price">$89.00</td>
-                                        <td className="cart-product-stock">In Stock</td>
-                                        <td className="cart-product-add-cart">
-                                            <Link className="submit-button-1" to="#" title="Add to Cart" data-bs-toggle="modal" data-bs-target="#add_to_cart_modal">Add to Cart</Link>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td className="cart-product-remove">x</td>
-                                        <td className="cart-product-image">
-                                            <Link to="/product-details"><img src="/img/product/4.png" alt="#" /></Link>
-                                        </td>
-                                        <td className="cart-product-info">
-                                            <h4><Link to="/product-details">Tail Light Lens</Link></h4>
-                                        </td>
-                                        <td className="cart-product-price">$149.00</td>
-                                        <td className="cart-product-stock">In Stock</td>
-                                        <td className="cart-product-add-cart">
-                                            <Link className="submit-button-1" to="#" title="Add to Cart" data-bs-toggle="modal" data-bs-target="#add_to_cart_modal">Add to Cart</Link>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    {/* WISHLIST AREA START */}
-
-    {/* CALL TO ACTION START (call-to-action-6) */}
-    <div className="ltn__call-to-action-area call-to-action-6 before-bg-bottom" data-bs-bg="img/1.jpg--">
-        <div className="container">
-            <div className="row">
-                <div className="col-lg-12">
-                    <div className="call-to-action-inner call-to-action-inner-6 ltn__secondary-bg position-relative text-center---">
-                        <div className="coll-to-info text-color-white">
-                            <h1>Buy medical disposable face mask <br /> to protect your loved ones</h1>
-                        </div>
-                        <div className="btn-wrapper">
-                            <Link className="btn btn-effect-3 btn-white" to="/shop">Explore Products <i className="icon-next"></i></Link>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    {/* CALL TO ACTION END */}
-
-    {/* FOOTER AREA START */}
-    
-
-</div>
-{/* Body main wrapper end */}
-    {/* </div> */}
-
-
-    {/* All JS Plugins */}
-    
-    {/* Main JS */}
-    
-  
-
-        </>
-    );
+        {/* WISHLIST AREA END */}
+      </div>
+    </>
+  );
 }

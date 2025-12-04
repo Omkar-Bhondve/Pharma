@@ -109,18 +109,23 @@ export default function HealthConcernSlider({ category }) {
                     boxShadow: "0 4px 10px rgba(0,0,0,0.05)",
                     transition: "all 0.3s ease",
                     cursor: "pointer",
-                    padding: "0" // No padding to let image fill if needed, or small padding.
+                    padding: "0", // No padding to let image fill if needed, or small padding.
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.boxShadow = "0 8px 20px rgba(0,0,0,0.1)";
+                    e.currentTarget.style.boxShadow =
+                      "0 8px 20px rgba(0,0,0,0.1)";
                     e.currentTarget.style.transform = "translateY(-5px)";
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.boxShadow = "0 4px 10px rgba(0,0,0,0.05)";
+                    e.currentTarget.style.boxShadow =
+                      "0 4px 10px rgba(0,0,0,0.05)";
                     e.currentTarget.style.transform = "translateY(0)";
                   }}
                 >
-                  <Link to="/product-details" className="w-100 h-100 d-flex align-items-center justify-content-center">
+                  <Link
+                    to="/shop"
+                    className="w-100 h-100 d-flex align-items-center justify-content-center"
+                  >
                     <img
                       src={item.image}
                       alt="Health Concern"

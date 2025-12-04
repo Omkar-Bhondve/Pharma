@@ -1,11 +1,30 @@
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchProducts } from "../redux/slices/productSlice";
+import { addToCart } from "../redux/slices/cartSlice";
+import { addToWishlist } from "../redux/slices/wishlistSlice";
+import { toast } from "react-toastify";
 
 export default function Shop() {
+  const dispatch = useDispatch();
+  const { items: products, status } = useSelector((state) => state.products);
+
   useEffect(() => {
     const event = new Event("page-loaded");
     window.dispatchEvent(event);
-  }, []);
+    dispatch(fetchProducts());
+  }, [dispatch]);
+
+  const handleAddToCart = (product) => {
+    dispatch(addToCart(product));
+    toast.success(`Added ${product.title} to cart!`);
+  };
+
+  const handleAddToWishlist = (product) => {
+    dispatch(addToWishlist(product));
+    toast.success(`Added ${product.title} to wishlist!`);
+  };
 
   return (
     <>
@@ -57,2502 +76,178 @@ export default function Shop() {
                   >
                     <div className="ltn__product-tab-content-inner ltn__product-grid-view">
                       <div className="row">
-                        {/* ltn__product-item */}
-                        <div className="col-xl-4 col-sm-6 col-6">
-                          <div className="ltn__product-item ltn__product-item-3 text-center">
-                            <div className="product-img">
-                              <Link to="/product-details">
-                                <img src="/img/product/1.png" alt="#" />
-                              </Link>
-                              <div className="product-badge">
-                                <ul>
-                                  <li className="sale-badge">New</li>
-                                </ul>
-                              </div>
-                              <div className="product-hover-action">
-                                <ul>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Quick View"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#quick_view_modal"
-                                    >
-                                      <i className="far fa-eye"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Add to Cart"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#add_to_cart_modal"
-                                    >
-                                      <i className="fas fa-shopping-cart"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Wishlist"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#liton_wishlist_modal"
-                                    >
-                                      <i className="far fa-heart"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="product-info">
-                              <div className="product-ratting">
-                                <ul>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star-half-alt"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="far fa-star"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                              <h2 className="product-title">
-                                <Link to="/product-details">
-                                  Digital Stethoscope
+                        {products.map((product) => (
+                          <div
+                            className="col-xl-4 col-sm-6 col-6"
+                            key={product.id}
+                          >
+                            <div className="ltn__product-item ltn__product-item-3 text-center">
+                              <div className="product-img">
+                                <Link to={`/product-details/${product.id}`}>
+                                  <img
+                                    src={product.images[0]}
+                                    alt={product.title}
+                                  />
                                 </Link>
-                              </h2>
-                              <div className="product-price">
-                                <span>$149.00</span>
-                                <del>$162.00</del>
+                                <div className="product-badge">
+                                  <ul>
+                                    <li className="sale-badge">New</li>
+                                  </ul>
+                                </div>
+                                <div className="product-hover-action">
+                                  <ul>
+                                    <li>
+                                      <Link
+                                        to={`/product-details/${product.id}`}
+                                        title="Quick View"
+                                      >
+                                        <i className="far fa-eye"></i>
+                                      </Link>
+                                    </li>
+                                    <li>
+                                      <button
+                                        onClick={(e) => {
+                                          e.preventDefault();
+                                          handleAddToCart(product);
+                                        }}
+                                        title="Add to Cart"
+                                        style={{
+                                          border: "none",
+                                          background: "none",
+                                          cursor: "pointer",
+                                        }}
+                                      >
+                                        <i className="fas fa-shopping-cart"></i>
+                                      </button>
+                                    </li>
+                                    <li>
+                                      <button
+                                        onClick={(e) => {
+                                          e.preventDefault();
+                                          handleAddToWishlist(product);
+                                        }}
+                                        title="Wishlist"
+                                        style={{
+                                          border: "none",
+                                          background: "none",
+                                          cursor: "pointer",
+                                        }}
+                                      >
+                                        <i className="far fa-heart"></i>
+                                      </button>
+                                    </li>
+                                  </ul>
+                                </div>
+                              </div>
+                              <div className="product-info">
+                                <div className="product-ratting">
+                                  <ul>
+                                    {[...Array(5)].map((_, i) => (
+                                      <li key={i}>
+                                        <Link to="#">
+                                          <i className="fas fa-star"></i>
+                                        </Link>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+                                <h2 className="product-title">
+                                  <Link to={`/product-details/${product.id}`}>
+                                    {product.title}
+                                  </Link>
+                                </h2>
+                                <div className="product-price">
+                                  <span>${product.price}</span>
+                                  <del>${product.oldPrice}</del>
+                                </div>
                               </div>
                             </div>
                           </div>
-                        </div>
-                        {/* ltn__product-item */}
-                        <div className="col-xl-4 col-sm-6 col-6">
-                          <div className="ltn__product-item ltn__product-item-3 text-center">
-                            <div className="product-img">
-                              <Link to="/product-details">
-                                <img src="/img/product/2.png" alt="#" />
-                              </Link>
-                              <div className="product-hover-action">
-                                <ul>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Quick View"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#quick_view_modal"
-                                    >
-                                      <i className="far fa-eye"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Add to Cart"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#add_to_cart_modal"
-                                    >
-                                      <i className="fas fa-shopping-cart"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Wishlist"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#liton_wishlist_modal"
-                                    >
-                                      <i className="far fa-heart"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="product-info">
-                              <div className="product-ratting">
-                                <ul>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star-half-alt"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="far fa-star"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                              <h2 className="product-title">
-                                <Link to="/product-details">
-                                  Thermometer Gun
-                                </Link>
-                              </h2>
-                              <div className="product-price">
-                                <span>$62.00</span>
-                                <del>$85.00</del>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        {/* ltn__product-item */}
-                        <div className="col-xl-4 col-sm-6 col-6">
-                          <div className="ltn__product-item ltn__product-item-3 text-center">
-                            <div className="product-img">
-                              <Link to="/product-details">
-                                <img src="/img/product/3.png" alt="#" />
-                              </Link>
-                              <div className="product-badge">
-                                <ul>
-                                  <li className="sale-badge">Hot</li>
-                                </ul>
-                              </div>
-                              <div className="product-hover-action">
-                                <ul>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Quick View"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#quick_view_modal"
-                                    >
-                                      <i className="far fa-eye"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Add to Cart"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#add_to_cart_modal"
-                                    >
-                                      <i className="fas fa-shopping-cart"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Wishlist"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#liton_wishlist_modal"
-                                    >
-                                      <i className="far fa-heart"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="product-info">
-                              <div className="product-ratting">
-                                <ul>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star-half-alt"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="far fa-star"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                              <h2 className="product-title">
-                                <Link to="/product-details">
-                                  Cosmetic Containers
-                                </Link>
-                              </h2>
-                              <div className="product-price">
-                                <span>$75.00</span>
-                                <del>$92.00</del>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        {/* ltn__product-item */}
-                        <div className="col-xl-4 col-sm-6 col-6">
-                          <div className="ltn__product-item ltn__product-item-3 text-center">
-                            <div className="product-img">
-                              <Link to="/product-details">
-                                <img src="/img/product/4.png" alt="#" />
-                              </Link>
-                              <div className="product-hover-action">
-                                <ul>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Quick View"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#quick_view_modal"
-                                    >
-                                      <i className="far fa-eye"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Add to Cart"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#add_to_cart_modal"
-                                    >
-                                      <i className="fas fa-shopping-cart"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Wishlist"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#liton_wishlist_modal"
-                                    >
-                                      <i className="far fa-heart"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="product-info">
-                              <div className="product-ratting">
-                                <ul>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star-half-alt"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="far fa-star"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                              <h2 className="product-title">
-                                <Link to="/product-details">
-                                  Cosmetic Containers
-                                </Link>
-                              </h2>
-                              <div className="product-price">
-                                <span>$78.00</span>
-                                <del>$85.00</del>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        {/* ltn__product-item */}
-                        <div className="col-xl-4 col-sm-6 col-6">
-                          <div className="ltn__product-item ltn__product-item-3 text-center">
-                            <div className="product-img">
-                              <Link to="/product-details">
-                                <img src="/img/product/5.png" alt="#" />
-                              </Link>
-                              <div className="product-badge">
-                                <ul>
-                                  <li className="sale-badge">Sell -25%</li>
-                                </ul>
-                              </div>
-                              <div className="product-hover-action">
-                                <ul>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Quick View"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#quick_view_modal"
-                                    >
-                                      <i className="far fa-eye"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Add to Cart"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#add_to_cart_modal"
-                                    >
-                                      <i className="fas fa-shopping-cart"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Wishlist"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#liton_wishlist_modal"
-                                    >
-                                      <i className="far fa-heart"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="product-info">
-                              <div className="product-ratting">
-                                <ul>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star-half-alt"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="far fa-star"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                              <h2 className="product-title">
-                                <Link to="/product-details">
-                                  Blue Hand Gloves
-                                </Link>
-                              </h2>
-                              <div className="product-price">
-                                <span>$150.00</span>
-                                <del>$180.00</del>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        {/* ltn__product-item */}
-                        <div className="col-xl-4 col-sm-6 col-6">
-                          <div className="ltn__product-item ltn__product-item-3 text-center">
-                            <div className="product-img">
-                              <Link to="/product-details">
-                                <img src="/img/product/6.png" alt="#" />
-                              </Link>
-                              <div className="product-hover-action">
-                                <ul>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Quick View"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#quick_view_modal"
-                                    >
-                                      <i className="far fa-eye"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Add to Cart"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#add_to_cart_modal"
-                                    >
-                                      <i className="fas fa-shopping-cart"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Wishlist"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#liton_wishlist_modal"
-                                    >
-                                      <i className="far fa-heart"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="product-info">
-                              <div className="product-ratting">
-                                <ul>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star-half-alt"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="far fa-star"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                              <h2 className="product-title">
-                                <Link to="/product-details">
-                                  Thermometer Gun
-                                </Link>
-                              </h2>
-                              <div className="product-price">
-                                <span>$152.00</span>
-                                <del>$158.00</del>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        {/* ltn__product-item */}
-                        <div className="col-xl-4 col-sm-6 col-6">
-                          <div className="ltn__product-item ltn__product-item-3 text-center">
-                            <div className="product-img">
-                              <Link to="/product-details">
-                                <img src="/img/product/7.png" alt="#" />
-                              </Link>
-                              <div className="product-hover-action">
-                                <ul>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Quick View"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#quick_view_modal"
-                                    >
-                                      <i className="far fa-eye"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Add to Cart"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#add_to_cart_modal"
-                                    >
-                                      <i className="fas fa-shopping-cart"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Wishlist"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#liton_wishlist_modal"
-                                    >
-                                      <i className="far fa-heart"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="product-info">
-                              <div className="product-ratting">
-                                <ul>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star-half-alt"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="far fa-star"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                              <h2 className="product-title">
-                                <Link to="/product-details">
-                                  Digital Stethoscope
-                                </Link>
-                              </h2>
-                              <div className="product-price">
-                                <span>$149.00</span>
-                                <del>$162.00</del>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        {/* ltn__product-item */}
-                        <div className="col-xl-4 col-sm-6 col-6">
-                          <div className="ltn__product-item ltn__product-item-3 text-center">
-                            <div className="product-img">
-                              <Link to="/product-details">
-                                <img src="/img/product/8.png" alt="#" />
-                              </Link>
-                              <div className="product-badge">
-                                <ul>
-                                  <li className="sale-badge">New</li>
-                                </ul>
-                              </div>
-                              <div className="product-hover-action">
-                                <ul>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Quick View"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#quick_view_modal"
-                                    >
-                                      <i className="far fa-eye"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Add to Cart"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#add_to_cart_modal"
-                                    >
-                                      <i className="fas fa-shopping-cart"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Wishlist"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#liton_wishlist_modal"
-                                    >
-                                      <i className="far fa-heart"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="product-info">
-                              <div className="product-ratting">
-                                <ul>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star-half-alt"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="far fa-star"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                              <h2 className="product-title">
-                                <Link to="/product-details">
-                                  Thermometer Gun
-                                </Link>
-                              </h2>
-                              <div className="product-price">
-                                <span>$62.00</span>
-                                <del>$85.00</del>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        {/* ltn__product-item */}
-                        <div className="col-xl-4 col-sm-6 col-6">
-                          <div className="ltn__product-item ltn__product-item-3 text-center">
-                            <div className="product-img">
-                              <Link to="/product-details">
-                                <img src="/img/product/9.png" alt="#" />
-                              </Link>
-                              <div className="product-hover-action">
-                                <ul>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Quick View"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#quick_view_modal"
-                                    >
-                                      <i className="far fa-eye"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Add to Cart"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#add_to_cart_modal"
-                                    >
-                                      <i className="fas fa-shopping-cart"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Wishlist"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#liton_wishlist_modal"
-                                    >
-                                      <i className="far fa-heart"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="product-info">
-                              <div className="product-ratting">
-                                <ul>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star-half-alt"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="far fa-star"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                              <h2 className="product-title">
-                                <Link to="/product-details">
-                                  Cosmetic Containers
-                                </Link>
-                              </h2>
-                              <div className="product-price">
-                                <span>$75.00</span>
-                                <del>$92.00</del>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        {/* ltn__product-item */}
-                        <div className="col-xl-4 col-sm-6 col-6">
-                          <div className="ltn__product-item ltn__product-item-3 text-center">
-                            <div className="product-img">
-                              <Link to="/product-details">
-                                <img src="/img/product/10.png" alt="#" />
-                              </Link>
-                              <div className="product-badge">
-                                <ul>
-                                  <li className="sale-badge">Sell</li>
-                                </ul>
-                              </div>
-                              <div className="product-hover-action">
-                                <ul>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Quick View"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#quick_view_modal"
-                                    >
-                                      <i className="far fa-eye"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Add to Cart"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#add_to_cart_modal"
-                                    >
-                                      <i className="fas fa-shopping-cart"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Wishlist"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#liton_wishlist_modal"
-                                    >
-                                      <i className="far fa-heart"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="product-info">
-                              <div className="product-ratting">
-                                <ul>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star-half-alt"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="far fa-star"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                              <h2 className="product-title">
-                                <Link to="/product-details">
-                                  Cosmetic Containers
-                                </Link>
-                              </h2>
-                              <div className="product-price">
-                                <span>$78.00</span>
-                                <del>$85.00</del>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        {/* ltn__product-item */}
-                        <div className="col-xl-4 col-sm-6 col-6">
-                          <div className="ltn__product-item ltn__product-item-3 text-center">
-                            <div className="product-img">
-                              <Link to="/product-details">
-                                <img src="/img/product/11.png" alt="#" />
-                              </Link>
-                              <div className="product-hover-action">
-                                <ul>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Quick View"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#quick_view_modal"
-                                    >
-                                      <i className="far fa-eye"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Add to Cart"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#add_to_cart_modal"
-                                    >
-                                      <i className="fas fa-shopping-cart"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Wishlist"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#liton_wishlist_modal"
-                                    >
-                                      <i className="far fa-heart"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="product-info">
-                              <div className="product-ratting">
-                                <ul>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star-half-alt"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="far fa-star"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                              <h2 className="product-title">
-                                <Link to="/product-details">
-                                  Blue Hand Gloves
-                                </Link>
-                              </h2>
-                              <div className="product-price">
-                                <span>$150.00</span>
-                                <del>$180.00</del>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        {/* ltn__product-item */}
-                        <div className="col-xl-4 col-sm-6 col-6">
-                          <div className="ltn__product-item ltn__product-item-3 text-center">
-                            <div className="product-img">
-                              <Link to="/product-details">
-                                <img src="/img/product/12.png" alt="#" />
-                              </Link>
-                              <div className="product-badge">
-                                <ul>
-                                  <li className="sale-badge">New</li>
-                                </ul>
-                              </div>
-                              <div className="product-hover-action">
-                                <ul>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Quick View"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#quick_view_modal"
-                                    >
-                                      <i className="far fa-eye"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Add to Cart"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#add_to_cart_modal"
-                                    >
-                                      <i className="fas fa-shopping-cart"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Wishlist"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#liton_wishlist_modal"
-                                    >
-                                      <i className="far fa-heart"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="product-info">
-                              <div className="product-ratting">
-                                <ul>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star-half-alt"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="far fa-star"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                              <h2 className="product-title">
-                                <Link to="/product-details">
-                                  Thermometer Gun
-                                </Link>
-                              </h2>
-                              <div className="product-price">
-                                <span>$165.00</span>
-                                <del>$1720.00</del>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        {/* ltn__product-item */}
-                        <div className="col-xl-4 col-sm-6 col-6">
-                          <div className="ltn__product-item ltn__product-item-3 text-center">
-                            <div className="product-img">
-                              <Link to="/product-details">
-                                <img src="/img/product/1.png" alt="#" />
-                              </Link>
-                              <div className="product-hover-action">
-                                <ul>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Quick View"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#quick_view_modal"
-                                    >
-                                      <i className="far fa-eye"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Add to Cart"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#add_to_cart_modal"
-                                    >
-                                      <i className="fas fa-shopping-cart"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Wishlist"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#liton_wishlist_modal"
-                                    >
-                                      <i className="far fa-heart"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="product-info">
-                              <div className="product-ratting">
-                                <ul>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star-half-alt"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="far fa-star"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                              <h2 className="product-title">
-                                <Link to="/product-details">
-                                  Digital Stethoscope
-                                </Link>
-                              </h2>
-                              <div className="product-price">
-                                <span>$149.00</span>
-                                <del>$162.00</del>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        {/* ltn__product-item */}
-                        <div className="col-xl-4 col-sm-6 col-6">
-                          <div className="ltn__product-item ltn__product-item-3 text-center">
-                            <div className="product-img">
-                              <Link to="/product-details">
-                                <img src="/img/product/2.png" alt="#" />
-                              </Link>
-                              <div className="product-badge">
-                                <ul>
-                                  <li className="sale-badge">New</li>
-                                </ul>
-                              </div>
-                              <div className="product-hover-action">
-                                <ul>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Quick View"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#quick_view_modal"
-                                    >
-                                      <i className="far fa-eye"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Add to Cart"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#add_to_cart_modal"
-                                    >
-                                      <i className="fas fa-shopping-cart"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Wishlist"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#liton_wishlist_modal"
-                                    >
-                                      <i className="far fa-heart"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="product-info">
-                              <div className="product-ratting">
-                                <ul>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star-half-alt"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="far fa-star"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                              <h2 className="product-title">
-                                <Link to="/product-details">
-                                  Thermometer Gun
-                                </Link>
-                              </h2>
-                              <div className="product-price">
-                                <span>$62.00</span>
-                                <del>$85.00</del>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        {/* ltn__product-item */}
-                        <div className="col-xl-4 col-sm-6 col-6">
-                          <div className="ltn__product-item ltn__product-item-3 text-center">
-                            <div className="product-img">
-                              <Link to="/product-details">
-                                <img src="/img/product/3.png" alt="#" />
-                              </Link>
-                              <div className="product-badge">
-                                <ul>
-                                  <li className="sale-badge">New</li>
-                                </ul>
-                              </div>
-                              <div className="product-hover-action">
-                                <ul>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Quick View"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#quick_view_modal"
-                                    >
-                                      <i className="far fa-eye"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Add to Cart"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#add_to_cart_modal"
-                                    >
-                                      <i className="fas fa-shopping-cart"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Wishlist"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#liton_wishlist_modal"
-                                    >
-                                      <i className="far fa-heart"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="product-info">
-                              <div className="product-ratting">
-                                <ul>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star-half-alt"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="far fa-star"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                              <h2 className="product-title">
-                                <Link to="/product-details">
-                                  Cosmetic Containers
-                                </Link>
-                              </h2>
-                              <div className="product-price">
-                                <span>$75.00</span>
-                                <del>$92.00</del>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        {/* ltn__product-item */}
-                        <div className="col-xl-4 col-sm-6 col-6">
-                          <div className="ltn__product-item ltn__product-item-3 text-center">
-                            <div className="product-img">
-                              <Link to="/product-details">
-                                <img src="/img/product/4.png" alt="#" />
-                              </Link>
-                              <div className="product-hover-action">
-                                <ul>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Quick View"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#quick_view_modal"
-                                    >
-                                      <i className="far fa-eye"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Add to Cart"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#add_to_cart_modal"
-                                    >
-                                      <i className="fas fa-shopping-cart"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Wishlist"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#liton_wishlist_modal"
-                                    >
-                                      <i className="far fa-heart"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="product-info">
-                              <div className="product-ratting">
-                                <ul>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star-half-alt"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="far fa-star"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                              <h2 className="product-title">
-                                <Link to="/product-details">
-                                  Cosmetic Containers
-                                </Link>
-                              </h2>
-                              <div className="product-price">
-                                <span>$78.00</span>
-                                <del>$85.00</del>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        {/* ltn__product-item */}
-                        <div className="col-xl-4 col-sm-6 col-6">
-                          <div className="ltn__product-item ltn__product-item-3 text-center">
-                            <div className="product-img">
-                              <Link to="/product-details">
-                                <img src="/img/product/5.png" alt="#" />
-                              </Link>
-                              <div className="product-badge">
-                                <ul>
-                                  <li className="sale-badge">New</li>
-                                </ul>
-                              </div>
-                              <div className="product-hover-action">
-                                <ul>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Quick View"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#quick_view_modal"
-                                    >
-                                      <i className="far fa-eye"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Add to Cart"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#add_to_cart_modal"
-                                    >
-                                      <i className="fas fa-shopping-cart"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Wishlist"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#liton_wishlist_modal"
-                                    >
-                                      <i className="far fa-heart"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="product-info">
-                              <div className="product-ratting">
-                                <ul>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star-half-alt"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="far fa-star"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                              <h2 className="product-title">
-                                <Link to="/product-details">
-                                  Blue Hand Gloves
-                                </Link>
-                              </h2>
-                              <div className="product-price">
-                                <span>$150.00</span>
-                                <del>$180.00</del>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        {/* ltn__product-item */}
-                        <div className="col-xl-4 col-sm-6 col-6">
-                          <div className="ltn__product-item ltn__product-item-3 text-center">
-                            <div className="product-img">
-                              <Link to="/product-details">
-                                <img src="/img/product/7.png" alt="#" />
-                              </Link>
-                              <div className="product-badge">
-                                <ul>
-                                  <li className="sale-badge">New</li>
-                                </ul>
-                              </div>
-                              <div className="product-hover-action">
-                                <ul>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Quick View"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#quick_view_modal"
-                                    >
-                                      <i className="far fa-eye"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Add to Cart"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#add_to_cart_modal"
-                                    >
-                                      <i className="fas fa-shopping-cart"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Wishlist"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#liton_wishlist_modal"
-                                    >
-                                      <i className="far fa-heart"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="product-info">
-                              <div className="product-ratting">
-                                <ul>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star-half-alt"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="far fa-star"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                              <h2 className="product-title">
-                                <Link to="/product-details">
-                                  Thermometer Gun
-                                </Link>
-                              </h2>
-                              <div className="product-price">
-                                <span>$165.00</span>
-                                <del>$1720.00</del>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        {/* ltn__product-item */}
-                        <div className="col-xl-4 col-sm-6 col-6">
-                          <div className="ltn__product-item ltn__product-item-3 text-center">
-                            <div className="product-img">
-                              <Link to="/product-details">
-                                <img src="/img/product/12.png" alt="#" />
-                              </Link>
-                              <div className="product-badge">
-                                <ul>
-                                  <li className="sale-badge">New</li>
-                                </ul>
-                              </div>
-                              <div className="product-hover-action">
-                                <ul>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Quick View"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#quick_view_modal"
-                                    >
-                                      <i className="far fa-eye"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Add to Cart"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#add_to_cart_modal"
-                                    >
-                                      <i className="fas fa-shopping-cart"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Wishlist"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#liton_wishlist_modal"
-                                    >
-                                      <i className="far fa-heart"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="product-info">
-                              <div className="product-ratting">
-                                <ul>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star-half-alt"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="far fa-star"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                              <h2 className="product-title">
-                                <Link to="/product-details">
-                                  Thermometer Gun
-                                </Link>
-                              </h2>
-                              <div className="product-price">
-                                <span>$165.00</span>
-                                <del>$1720.00</del>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        {/* ltn__product-item */}
-                        <div className="col-xl-4 col-sm-6 col-6">
-                          <div className="ltn__product-item ltn__product-item-3 text-center">
-                            <div className="product-img">
-                              <Link to="/product-details">
-                                <img src="/img/product/1.png" alt="#" />
-                              </Link>
-                              <div className="product-hover-action">
-                                <ul>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Quick View"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#quick_view_modal"
-                                    >
-                                      <i className="far fa-eye"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Add to Cart"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#add_to_cart_modal"
-                                    >
-                                      <i className="fas fa-shopping-cart"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Wishlist"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#liton_wishlist_modal"
-                                    >
-                                      <i className="far fa-heart"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="product-info">
-                              <div className="product-ratting">
-                                <ul>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star-half-alt"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="far fa-star"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                              <h2 className="product-title">
-                                <Link to="/product-details">
-                                  Digital Stethoscope
-                                </Link>
-                              </h2>
-                              <div className="product-price">
-                                <span>$149.00</span>
-                                <del>$162.00</del>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        {/* ltn__product-item */}
-                        <div className="col-xl-4 col-sm-6 col-6">
-                          <div className="ltn__product-item ltn__product-item-3 text-center">
-                            <div className="product-img">
-                              <Link to="/product-details">
-                                <img src="/img/product/2.png" alt="#" />
-                              </Link>
-                              <div className="product-badge">
-                                <ul>
-                                  <li className="sale-badge">New</li>
-                                </ul>
-                              </div>
-                              <div className="product-hover-action">
-                                <ul>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Quick View"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#quick_view_modal"
-                                    >
-                                      <i className="far fa-eye"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Add to Cart"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#add_to_cart_modal"
-                                    >
-                                      <i className="fas fa-shopping-cart"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Wishlist"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#liton_wishlist_modal"
-                                    >
-                                      <i className="far fa-heart"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="product-info">
-                              <div className="product-ratting">
-                                <ul>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star-half-alt"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="far fa-star"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                              <h2 className="product-title">
-                                <Link to="/product-details">
-                                  Thermometer Gun
-                                </Link>
-                              </h2>
-                              <div className="product-price">
-                                <span>$62.00</span>
-                                <del>$85.00</del>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        {/*  */}
+                        ))}
                       </div>
                     </div>
                   </div>
                   <div className="tab-pane fade" id="liton_product_list">
                     <div className="ltn__product-tab-content-inner ltn__product-list-view">
                       <div className="row">
-                        {/* ltn__product-item */}
-                        <div className="col-lg-12">
-                          <div className="ltn__product-item ltn__product-item-3">
-                            <div className="product-img">
-                              <Link to="/product-details">
-                                <img src="/img/product/1.png" alt="#" />
-                              </Link>
-                              <div className="product-badge">
-                                <ul>
-                                  <li className="sale-badge">New</li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="product-info">
-                              <h2 className="product-title">
-                                <Link to="/product-details">
-                                  Thermometer Gun
+                        {products.map((product) => (
+                          <div className="col-lg-12" key={product.id}>
+                            <div className="ltn__product-item ltn__product-item-3">
+                              <div className="product-img">
+                                <Link to={`/product-details/${product.id}`}>
+                                  <img
+                                    src={product.images[0]}
+                                    alt={product.title}
+                                  />
                                 </Link>
-                              </h2>
-                              <div className="product-ratting">
-                                <ul>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star-half-alt"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="far fa-star"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
+                                <div className="product-badge">
+                                  <ul>
+                                    <li className="sale-badge">New</li>
+                                  </ul>
+                                </div>
                               </div>
-                              <div className="product-price">
-                                <span>$165.00</span>
-                                <del>$1720.00</del>
-                              </div>
-                              <div className="product-brief">
-                                <p>
-                                  Lorem ipsum dolor sit amet, consectetur
-                                  adipisicing elit. Recusandae asperiores sit
-                                  odit nesciunt, aliquid, deleniti non et ut
-                                  dolorem!
-                                </p>
-                              </div>
-                              <div className="product-hover-action">
-                                <ul>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Quick View"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#quick_view_modal"
-                                    >
-                                      <i className="far fa-eye"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Add to Cart"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#add_to_cart_modal"
-                                    >
-                                      <i className="fas fa-shopping-cart"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Wishlist"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#liton_wishlist_modal"
-                                    >
-                                      <i className="far fa-heart"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
+                              <div className="product-info">
+                                <h2 className="product-title">
+                                  <Link to={`/product-details/${product.id}`}>
+                                    {product.title}
+                                  </Link>
+                                </h2>
+                                <div className="product-ratting">
+                                  <ul>
+                                    {[...Array(5)].map((_, i) => (
+                                      <li key={i}>
+                                        <Link to="#">
+                                          <i className="fas fa-star"></i>
+                                        </Link>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+                                <div className="product-price">
+                                  <span>${product.price}</span>
+                                  <del>${product.oldPrice}</del>
+                                </div>
+                                <div className="product-brief">
+                                  <p>{product.description}</p>
+                                </div>
+                                <div className="product-hover-action">
+                                  <ul>
+                                    <li>
+                                      <Link
+                                        to="#"
+                                        title="Quick View"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#quick_view_modal"
+                                      >
+                                        <i className="far fa-eye"></i>
+                                      </Link>
+                                    </li>
+                                    <li>
+                                      <Link
+                                        to="#"
+                                        title="Add to Cart"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#add_to_cart_modal"
+                                      >
+                                        <i className="fas fa-shopping-cart"></i>
+                                      </Link>
+                                    </li>
+                                    <li>
+                                      <Link
+                                        to="#"
+                                        title="Wishlist"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#liton_wishlist_modal"
+                                      >
+                                        <i className="far fa-heart"></i>
+                                      </Link>
+                                    </li>
+                                  </ul>
+                                </div>
                               </div>
                             </div>
                           </div>
-                        </div>
-                        {/* ltn__product-item */}
-                        <div className="col-lg-12">
-                          <div className="ltn__product-item ltn__product-item-3">
-                            <div className="product-img">
-                              <Link to="/product-details">
-                                <img src="/img/product/2.png" alt="#" />
-                              </Link>
-                            </div>
-                            <div className="product-info">
-                              <h2 className="product-title">
-                                <Link to="/product-details">
-                                  Cosmetic Containers
-                                </Link>
-                              </h2>
-                              <div className="product-ratting">
-                                <ul>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star-half-alt"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="far fa-star"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                              <div className="product-price">
-                                <span>$165.00</span>
-                                <del>$1720.00</del>
-                              </div>
-                              <div className="product-brief">
-                                <p>
-                                  Lorem ipsum dolor sit amet, consectetur
-                                  adipisicing elit. Recusandae asperiores sit
-                                  odit nesciunt, aliquid, deleniti non et ut
-                                  dolorem!
-                                </p>
-                              </div>
-                              <div className="product-hover-action">
-                                <ul>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Quick View"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#quick_view_modal"
-                                    >
-                                      <i className="far fa-eye"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Add to Cart"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#add_to_cart_modal"
-                                    >
-                                      <i className="fas fa-shopping-cart"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Wishlist"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#liton_wishlist_modal"
-                                    >
-                                      <i className="far fa-heart"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        {/* ltn__product-item */}
-                        <div className="col-lg-12">
-                          <div className="ltn__product-item ltn__product-item-3">
-                            <div className="product-img">
-                              <Link to="/product-details">
-                                <img src="/img/product/3.png" alt="#" />
-                              </Link>
-                              <div className="product-badge">
-                                <ul>
-                                  <li className="sale-badge">New</li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="product-info">
-                              <h2 className="product-title">
-                                <Link to="/product-details">
-                                  Thermometer Gun
-                                </Link>
-                              </h2>
-                              <div className="product-ratting">
-                                <ul>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star-half-alt"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="far fa-star"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                              <div className="product-price">
-                                <span>$165.00</span>
-                                <del>$1720.00</del>
-                              </div>
-                              <div className="product-brief">
-                                <p>
-                                  Lorem ipsum dolor sit amet, consectetur
-                                  adipisicing elit. Recusandae asperiores sit
-                                  odit nesciunt, aliquid, deleniti non et ut
-                                  dolorem!
-                                </p>
-                              </div>
-                              <div className="product-hover-action">
-                                <ul>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Quick View"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#quick_view_modal"
-                                    >
-                                      <i className="far fa-eye"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Add to Cart"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#add_to_cart_modal"
-                                    >
-                                      <i className="fas fa-shopping-cart"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Wishlist"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#liton_wishlist_modal"
-                                    >
-                                      <i className="far fa-heart"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        {/* ltn__product-item */}
-                        <div className="col-lg-12">
-                          <div className="ltn__product-item ltn__product-item-3">
-                            <div className="product-img">
-                              <Link to="/product-details">
-                                <img src="/img/product/4.png" alt="#" />
-                              </Link>
-                            </div>
-                            <div className="product-info">
-                              <h2 className="product-title">
-                                <Link to="/product-details">
-                                  Digital Stethoscope
-                                </Link>
-                              </h2>
-                              <div className="product-ratting">
-                                <ul>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star-half-alt"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="far fa-star"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                              <div className="product-price">
-                                <span>$165.00</span>
-                                <del>$1720.00</del>
-                              </div>
-                              <div className="product-brief">
-                                <p>
-                                  Lorem ipsum dolor sit amet, consectetur
-                                  adipisicing elit. Recusandae asperiores sit
-                                  odit nesciunt, aliquid, deleniti non et ut
-                                  dolorem!
-                                </p>
-                              </div>
-                              <div className="product-hover-action">
-                                <ul>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Quick View"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#quick_view_modal"
-                                    >
-                                      <i className="far fa-eye"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Add to Cart"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#add_to_cart_modal"
-                                    >
-                                      <i className="fas fa-shopping-cart"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Wishlist"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#liton_wishlist_modal"
-                                    >
-                                      <i className="far fa-heart"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        {/* ltn__product-item */}
-                        <div className="col-lg-12">
-                          <div className="ltn__product-item ltn__product-item-3">
-                            <div className="product-img">
-                              <Link to="/product-details">
-                                <img src="/img/product/5.png" alt="#" />
-                              </Link>
-                              <div className="product-badge">
-                                <ul>
-                                  <li className="sale-badge">Hot</li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="product-info">
-                              <h2 className="product-title">
-                                <Link to="/product-details">
-                                  Thermometer Gun
-                                </Link>
-                              </h2>
-                              <div className="product-ratting">
-                                <ul>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star-half-alt"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="far fa-star"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                              <div className="product-price">
-                                <span>$165.00</span>
-                                <del>$1720.00</del>
-                              </div>
-                              <div className="product-brief">
-                                <p>
-                                  Lorem ipsum dolor sit amet, consectetur
-                                  adipisicing elit. Recusandae asperiores sit
-                                  odit nesciunt, aliquid, deleniti non et ut
-                                  dolorem!
-                                </p>
-                              </div>
-                              <div className="product-hover-action">
-                                <ul>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Quick View"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#quick_view_modal"
-                                    >
-                                      <i className="far fa-eye"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Add to Cart"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#add_to_cart_modal"
-                                    >
-                                      <i className="fas fa-shopping-cart"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Wishlist"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#liton_wishlist_modal"
-                                    >
-                                      <i className="far fa-heart"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        {/* ltn__product-item */}
-                        <div className="col-lg-12">
-                          <div className="ltn__product-item ltn__product-item-3">
-                            <div className="product-img">
-                              <Link to="/product-details">
-                                <img src="/img/product/6.png" alt="#" />
-                              </Link>
-                              <div className="product-badge">
-                                <ul>
-                                  <li className="sale-badge">New</li>
-                                </ul>
-                              </div>
-                            </div>
-                            <div className="product-info">
-                              <h2 className="product-title">
-                                <Link to="/product-details">
-                                  Thermometer Gun
-                                </Link>
-                              </h2>
-                              <div className="product-ratting">
-                                <ul>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star-half-alt"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="far fa-star"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                              <div className="product-price">
-                                <span>$165.00</span>
-                                <del>$1720.00</del>
-                              </div>
-                              <div className="product-brief">
-                                <p>
-                                  Lorem ipsum dolor sit amet, consectetur
-                                  adipisicing elit. Recusandae asperiores sit
-                                  odit nesciunt, aliquid, deleniti non et ut
-                                  dolorem!
-                                </p>
-                              </div>
-                              <div className="product-hover-action">
-                                <ul>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Quick View"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#quick_view_modal"
-                                    >
-                                      <i className="far fa-eye"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Add to Cart"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#add_to_cart_modal"
-                                    >
-                                      <i className="fas fa-shopping-cart"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Wishlist"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#liton_wishlist_modal"
-                                    >
-                                      <i className="far fa-heart"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        {/* ltn__product-item */}
-                        <div className="col-lg-12">
-                          <div className="ltn__product-item ltn__product-item-3">
-                            <div className="product-img">
-                              <Link to="/product-details">
-                                <img src="/img/product/4.png" alt="#" />
-                              </Link>
-                            </div>
-                            <div className="product-info">
-                              <h2 className="product-title">
-                                <Link to="/product-details">
-                                  Digital Stethoscope
-                                </Link>
-                              </h2>
-                              <div className="product-ratting">
-                                <ul>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="fas fa-star-half-alt"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link to="#">
-                                      <i className="far fa-star"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                              <div className="product-price">
-                                <span>$165.00</span>
-                                <del>$1720.00</del>
-                              </div>
-                              <div className="product-brief">
-                                <p>
-                                  Lorem ipsum dolor sit amet, consectetur
-                                  adipisicing elit. Recusandae asperiores sit
-                                  odit nesciunt, aliquid, deleniti non et ut
-                                  dolorem!
-                                </p>
-                              </div>
-                              <div className="product-hover-action">
-                                <ul>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Quick View"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#quick_view_modal"
-                                    >
-                                      <i className="far fa-eye"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Add to Cart"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#add_to_cart_modal"
-                                    >
-                                      <i className="fas fa-shopping-cart"></i>
-                                    </Link>
-                                  </li>
-                                  <li>
-                                    <Link
-                                      to="#"
-                                      title="Wishlist"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#liton_wishlist_modal"
-                                    >
-                                      <i className="far fa-heart"></i>
-                                    </Link>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        {/*  */}
+                        ))}
                       </div>
                     </div>
                   </div>
@@ -2591,7 +286,6 @@ export default function Shop() {
               </div>
               <div className="col-lg-4">
                 <aside className="sidebar ltn__shop-sidebar ltn__right-sidebar">
-                  {/* Category Widget */}
                   <div className="widget ltn__menu-widget">
                     <h4 className="ltn__widget-title ltn__widget-title-border">
                       Product categories
@@ -2655,7 +349,6 @@ export default function Shop() {
                       </li>
                     </ul>
                   </div>
-                  {/* Price Filter Widget */}
                   <div className="widget ltn__price-filter-widget">
                     <h4 className="ltn__widget-title ltn__widget-title-border">
                       Filter by price
@@ -2673,7 +366,6 @@ export default function Shop() {
                       <div className="slider-range"></div>
                     </div>
                   </div>
-                  {/* Top Rated Product Widget */}
                   <div className="widget ltn__top-rated-product-widget">
                     <h4 className="ltn__widget-title ltn__widget-title-border">
                       Top Rated Product
@@ -2682,7 +374,7 @@ export default function Shop() {
                       <li>
                         <div className="top-rated-product-item clearfix">
                           <div className="top-rated-product-img">
-                            <Link to="/product-details">
+                            <Link to="/product-details/1">
                               <img src="/img/product/1.png" alt="#" />
                             </Link>
                           </div>
@@ -2717,7 +409,7 @@ export default function Shop() {
                               </ul>
                             </div>
                             <h6>
-                              <Link to="/product-details">
+                              <Link to="/product-details/1">
                                 Mixel Solid Seat Cover
                               </Link>
                             </h6>
@@ -2731,7 +423,7 @@ export default function Shop() {
                       <li>
                         <div className="top-rated-product-item clearfix">
                           <div className="top-rated-product-img">
-                            <Link to="/product-details">
+                            <Link to="/product-details/1">
                               <img src="/img/product/2.png" alt="#" />
                             </Link>
                           </div>
@@ -2766,7 +458,9 @@ export default function Shop() {
                               </ul>
                             </div>
                             <h6>
-                              <Link to="/product-details">Thermometer Gun</Link>
+                              <Link to="/product-details/1">
+                                Thermometer Gun
+                              </Link>
                             </h6>
                             <div className="product-price">
                               <span>$49.00</span>
@@ -2778,7 +472,7 @@ export default function Shop() {
                       <li>
                         <div className="top-rated-product-item clearfix">
                           <div className="top-rated-product-img">
-                            <Link to="/product-details">
+                            <Link to="/product-details/1">
                               <img src="/img/product/3.png" alt="#" />
                             </Link>
                           </div>
@@ -2813,7 +507,7 @@ export default function Shop() {
                               </ul>
                             </div>
                             <h6>
-                              <Link to="/product-details">
+                              <Link to="/product-details/1">
                                 Coil Spring Conversion
                               </Link>
                             </h6>
@@ -2826,7 +520,6 @@ export default function Shop() {
                       </li>
                     </ul>
                   </div>
-                  {/* Search Widget */}
                   <div className="widget ltn__search-widget">
                     <h4 className="ltn__widget-title ltn__widget-title-border">
                       Search Objects
@@ -2842,7 +535,6 @@ export default function Shop() {
                       </button>
                     </form>
                   </div>
-                  {/* Tagcloud Widget */}
                   <div className="widget ltn__tagcloud-widget">
                     <h4 className="ltn__widget-title ltn__widget-title-border">
                       Popular Tags
@@ -2883,7 +575,6 @@ export default function Shop() {
                       </li>
                     </ul>
                   </div>
-                  {/* Size Widget */}
                   <div className="widget ltn__tagcloud-widget ltn__size-widget">
                     <h4 className="ltn__widget-title ltn__widget-title-border">
                       Product Size
@@ -2906,7 +597,6 @@ export default function Shop() {
                       </li>
                     </ul>
                   </div>
-                  {/* Color Widget */}
                   <div className="widget ltn__color-widget">
                     <h4 className="ltn__widget-title ltn__widget-title-border">
                       Product Color
@@ -2969,7 +659,6 @@ export default function Shop() {
                       <li className="orange">
                         <Link to="#"></Link>
                       </li>
-
                       <li>
                         <Link to="#" className="orange"></Link>
                       </li>
@@ -2978,7 +667,6 @@ export default function Shop() {
                       </li>
                     </ul>
                   </div>
-                  {/* Banner Widget */}
                   <div className="widget ltn__banner-widget">
                     <Link to="/shop">
                       <img src="/img/banner/banner-2.jpg" alt="#" />
@@ -2989,9 +677,6 @@ export default function Shop() {
             </div>
           </div>
         </div>
-        {/* PRODUCT DETAILS AREA END */}
-
-        {/* CALL TO ACTION START (call-to-action-6) */}
         <div
           className="ltn__call-to-action-area call-to-action-6 before-bg-bottom"
           data-bs-bg="img/1.jpg--"
@@ -3016,11 +701,6 @@ export default function Shop() {
             </div>
           </div>
         </div>
-        {/* CALL TO ACTION END */}
-
-        {/* FOOTER AREA START */}
-
-        {/* MODAL AREA START (Quick View Modal) */}
         <div className="ltn__modal-area ltn__quick-view-modal-area">
           <div className="modal fade" id="quick_view_modal" tabIndex="-1">
             <div className="modal-dialog modal-lg" role="document">
@@ -3033,7 +713,6 @@ export default function Shop() {
                     aria-label="Close"
                   >
                     <span aria-hidden="true">&times;</span>
-                    {/* <i className="fas fa-times"></i> */}
                   </button>
                 </div>
                 <div className="modal-body">
@@ -3188,9 +867,6 @@ export default function Shop() {
             </div>
           </div>
         </div>
-        {/* MODAL AREA END */}
-
-        {/* MODAL AREA START (Add To Cart Modal) */}
         <div className="ltn__modal-area ltn__add-to-cart-modal-area">
           <div className="modal fade" id="add_to_cart_modal" tabIndex="-1">
             <div className="modal-dialog modal-md" role="document">
@@ -3215,7 +891,7 @@ export default function Shop() {
                           </div>
                           <div className="modal-product-info">
                             <h5>
-                              <Link to="/product-details">
+                              <Link to="/product-details/1">
                                 Digital Stethoscope
                               </Link>
                             </h5>
@@ -3238,7 +914,6 @@ export default function Shop() {
                               </Link>
                             </div>
                           </div>
-                          {/* additional-info */}
                           <div className="additional-info d-none">
                             <p>
                               We want to give you <b>10% discount</b> for your
@@ -3257,9 +932,6 @@ export default function Shop() {
             </div>
           </div>
         </div>
-        {/* MODAL AREA END */}
-
-        {/* MODAL AREA START (Wishlist Modal) */}
         <div className="ltn__modal-area ltn__add-to-cart-modal-area">
           <div className="modal fade" id="liton_wishlist_modal" tabIndex="-1">
             <div className="modal-dialog modal-md" role="document">
@@ -3284,7 +956,7 @@ export default function Shop() {
                           </div>
                           <div className="modal-product-info">
                             <h5>
-                              <Link to="/product-details">
+                              <Link to="/product-details/1">
                                 Digital Stethoscope
                               </Link>
                             </h5>
@@ -3301,7 +973,6 @@ export default function Shop() {
                               </Link>
                             </div>
                           </div>
-                          {/* additional-info */}
                           <div className="additional-info d-none">
                             <p>
                               We want to give you <b>10% discount</b> for your
@@ -3320,13 +991,7 @@ export default function Shop() {
             </div>
           </div>
         </div>
-        {/* MODAL AREA END */}
       </div>
-      {/* Body main wrapper end */}
-
-      {/* All JS Plugins */}
-
-      {/* Main JS */}
     </>
   );
 }

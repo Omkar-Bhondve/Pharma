@@ -1,9 +1,28 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import CartIcon from "../Cart";
+import CartMenue from "../cart/CartMenue";
+import { useSelector, useDispatch } from "react-redux";
+import { removeFromCart } from "../../redux/slices/cartSlice";
+import { logout } from "../../redux/slices/authSlice";
+import { toast } from "react-toastify";
 
 function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cartMenuOpen, setCartMenuOpen] = useState(false);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  // Get cart and wishlist counts from Redux
+  const cartItemsCount = useSelector((state) => state.cart.totalQuantity);
+  const cartItems = useSelector((state) => state.cart.items);
+  const cartTotal = useSelector((state) => state.cart.totalAmount);
+  const wishlistItemsCount = useSelector(
+    (state) => state.wishlist.items.length
+  );
+
+  // Get auth state
+  const { token, user } = useSelector((state) => state.auth);
 
   const toggleMobileMenu = () => {
     setMobileMenuOpen(!mobileMenuOpen);
@@ -16,6 +35,17 @@ function Header() {
   const closeMenus = () => {
     setMobileMenuOpen(false);
     setCartMenuOpen(false);
+  };
+
+  const handleRemoveFromCart = (id) => {
+    dispatch(removeFromCart(id));
+  };
+
+  const handleLogout = () => {
+    dispatch(logout());
+    toast.success("Logged out successfully!");
+    navigate("/login");
+    closeMenus();
   };
 
   return (
@@ -161,16 +191,52 @@ function Header() {
                               <i className="icon-user"></i>
                             </Link>
                             <ul>
-                              <li>
-                                <Link to="/login">Login</Link>
-                              </li>
-
-                              <li>
-                                <Link to="/account">My Account</Link>
-                              </li>
-                              <li>
-                                <Link to="/wishlist">Wishlist</Link>
-                              </li>
+                              {token ? (
+                                <>
+                                  <li>
+                                    <Link to="/account">
+                                      Hi, {user?.name || "Vishal"}
+                                    </Link>
+                                  </li>
+                                  <hr className="my-2" />
+                                  <li>
+                                    <Link to="/account">My Account</Link>
+                                  </li>
+                                  <li>
+                                    <Link to="/wishlist">Wishlist</Link>
+                                  </li>
+                                  <li>
+                                    <button
+                                      onClick={handleLogout}
+                                      style={{
+                                        background: "none",
+                                        border: "none",
+                                        padding: 0,
+                                        cursor: "pointer",
+                                        color: "inherit",
+                                        font: "inherit",
+                                        textAlign: "left",
+                                        width: "100%",
+                                      }}
+                                    >
+                                      Logout
+                                    </button>
+                                  </li>
+                                </>
+                              ) : (
+                                <>
+                                  <li>
+                                    <Link to="/login">Hi there, Login</Link>
+                                  </li>
+                                  <hr className="my-2" />
+                                  <li>
+                                    <Link to="/login">Login</Link>
+                                  </li>
+                                  <li>
+                                    <Link to="/register">Register</Link>
+                                  </li>
+                                </>
+                              )}
                             </ul>
                           </li>
                         </ul>
@@ -178,21 +244,10 @@ function Header() {
                     </li>
                     <li>
                       {/* mini-cart 2 */}
-                      <div className="mini-cart-icon mini-cart-icon-2">
-                        <Link
-                          to="#ltn__utilize-cart-menu"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            toggleCartMenu();
-                          }}
-                          className=""
-                        >
-                          <span className="mini-cart-icon">
-                            <i className="icon-shopping-cart"></i>
-                            <sup>3</sup>
-                          </span>
-                        </Link>
-                      </div>
+                      <CartIcon
+                        cartItemsCount={cartItemsCount}
+                        toggleCartMenu={toggleCartMenu}
+                      />
                     </li>
                     {/* <li>Login</li> */}
                   </ul>
@@ -201,8 +256,6 @@ function Header() {
             </div>
           </div>
         </div>
-        {/* ltn__header-middle-area end */}
-        {/* header-bottom-area start */}
         <div className="header-bottom-area ltn__border-top ltn__header-sticky  ltn__sticky-bg-white--- ltn__sticky-bg-secondary ltn__secondary-bg section-bg-1 menu-color-white d-none d-lg-block">
           <div className="container">
             <div className="row">
@@ -222,44 +275,6 @@ function Header() {
                   <nav>
                     <div className="ltn__main-menu">
                       <ul>
-                        {/*                     
-                        <li className="menu-icon">
-                          <Link to="#">Hair Care</Link>
-                          <ul>
-                            <li>
-                              <Link to="/about">About</Link>
-                            </li>
-                            <li>
-                              <Link to="/service">Services</Link>
-                            </li>
-                            <li>
-                              <Link to="/service-details">Service Details</Link>
-                            </li>
-                            <li>
-                              <Link to="/portfolio">Gallery</Link>
-                            </li>
-                            <li>
-                              <Link to="/portfolio-2">Gallery - 02</Link>
-                            </li>
-                            <li>
-                              <Link to="/portfolio-details">
-                                Gallery Details
-                              </Link>
-                            </li>
-                            <li>
-                              <Link to="/team">Team</Link>
-                            </li>
-                            <li>
-                              <Link to="/team-details">Team Details</Link>
-                            </li>
-                            <li>
-                              <Link to="/faq">FAQ</Link>
-                            </li>
-                            <li>
-                              <Link to="/locations">Google Map Locations</Link>
-                            </li>
-                          </ul>
-                        </li> */}
                         <li className="menu-icon">
                           <Link to="#">Fitness & Health</Link>
                           <ul>
@@ -280,7 +295,7 @@ function Header() {
                               </Link>
                             </li>
                             <li>
-                              <Link to="/product-details">Shop details </Link>
+                              <Link to="/product-details/1">Shop details </Link>
                             </li>
                             <li>
                               <Link to="#">
@@ -414,7 +429,7 @@ function Header() {
                                   <Link to="/shop-grid">Shop Grid</Link>
                                 </li>
                                 <li>
-                                  <Link to="/product-details">
+                                  <Link to="/product-details/1">
                                     Shop details{" "}
                                   </Link>
                                 </li>
@@ -506,7 +521,7 @@ function Header() {
                                   <Link to="/shop-grid">Shop Grid</Link>
                                 </li>
                                 <li>
-                                  <Link to="/product-details">
+                                  <Link to="/product-details/1">
                                     Shop details{" "}
                                   </Link>
                                 </li>
@@ -598,7 +613,7 @@ function Header() {
                                   <Link to="/shop-grid">Shop Grid</Link>
                                 </li>
                                 <li>
-                                  <Link to="/product-details">
+                                  <Link to="/product-details/1">
                                     Shop details{" "}
                                   </Link>
                                 </li>
@@ -665,101 +680,13 @@ function Header() {
       {/* MOBILE MENU END */}
 
       {/* Utilize Cart Menu Start */}
-      <div
-        id="ltn__utilize-cart-menu"
-        className={`ltn__utilize ltn__utilize-cart-menu ${cartMenuOpen ? "ltn__utilize-open" : ""}`}
-      >
-        <div className="ltn__utilize-menu-inner ltn__scrollbar">
-          <div className="ltn__utilize-menu-head">
-            <span className="ltn__utilize-menu-title">Cart</span>
-            <button className="ltn__utilize-close" onClick={closeMenus}>
-              ×
-            </button>
-          </div>
-          <div className="mini-cart-product-area ltn__scrollbar">
-            <div className="mini-cart-item clearfix">
-              <div className="mini-cart-img">
-                <Link to="#">
-                  <img src="/img/product/1.png" alt="Image" />
-                </Link>
-                <span className="mini-cart-item-delete">
-                  <i className="icon-cancel"></i>
-                </span>
-              </div>
-              <div className="mini-cart-info">
-                <h6>
-                  <Link to="#">Antiseptic Spray</Link>
-                </h6>
-                <span className="mini-cart-quantity">1 x $65.00</span>
-              </div>
-            </div>
-            <div className="mini-cart-item clearfix">
-              <div className="mini-cart-img">
-                <Link to="#">
-                  <img src="/img/product/2.png" alt="Image" />
-                </Link>
-                <span className="mini-cart-item-delete">
-                  <i className="icon-cancel"></i>
-                </span>
-              </div>
-              <div className="mini-cart-info">
-                <h6>
-                  <Link to="#">Digital Stethoscope</Link>
-                </h6>
-                <span className="mini-cart-quantity">1 x $85.00</span>
-              </div>
-            </div>
-            <div className="mini-cart-item clearfix">
-              <div className="mini-cart-img">
-                <Link to="#">
-                  <img src="/img/product/3.png" alt="Image" />
-                </Link>
-                <span className="mini-cart-item-delete">
-                  <i className="icon-cancel"></i>
-                </span>
-              </div>
-              <div className="mini-cart-info">
-                <h6>
-                  <Link to="#">Cosmetic Containers</Link>
-                </h6>
-                <span className="mini-cart-quantity">1 x $92.00</span>
-              </div>
-            </div>
-            <div className="mini-cart-item clearfix">
-              <div className="mini-cart-img">
-                <Link to="#">
-                  <img src="/img/product/4.png" alt="Image" />
-                </Link>
-                <span className="mini-cart-item-delete">
-                  <i className="icon-cancel"></i>
-                </span>
-              </div>
-              <div className="mini-cart-info">
-                <h6>
-                  <Link to="#">Thermometer Gun</Link>
-                </h6>
-                <span className="mini-cart-quantity">1 x $68.00</span>
-              </div>
-            </div>
-          </div>
-          <div className="mini-cart-footer">
-            <div className="mini-cart-sub-total">
-              <h5>
-                Subtotal: <span>$310.00</span>
-              </h5>
-            </div>
-            <div className="btn-wrapper">
-              <Link to="/cart" className="theme-btn-1 btn btn-effect-1">
-                View Cart
-              </Link>
-              <Link to="/cart" className="theme-btn-2 btn btn-effect-2">
-                Checkout
-              </Link>
-            </div>
-            <p>Free Shipping on All Orders Over $100!</p>
-          </div>
-        </div>
-      </div>
+      <CartMenue
+        cartMenuOpen={cartMenuOpen}
+        closeMenus={closeMenus}
+        handleRemoveFromCart={handleRemoveFromCart}
+        cartItems={cartItems}
+        cartTotal={cartTotal}
+      />
       {/* Utilize Cart Menu End */}
 
       {/* Utilize Mobile Menu Start */}
