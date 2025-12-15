@@ -30,28 +30,28 @@ export default function Login() {
   const [phoneNumber, setPhoneNumber] = useState("");
   const [step, setStep] = useState("phone"); // phone | otp
 
-  // 🔥 When login page loads → clear any previous login session
+  // When login page loads, clear any previous login session
   useEffect(() => {
     dispatch(logout());
     dispatch(resetAuth());
   }, [dispatch]);
 
-  // 🔥 Change UI after OTP sent
+  //  Change UI after OTP sent
   useEffect(() => {
     if (otpSent) {
       setStep("otp");
     }
   }, [otpSent]);
 
-  // 🔥 Redirect after login success
+  //  Redirect after login success
   useEffect(() => {
     if (token) {
-      toast.success("Login Successful!", { autoClose: 800 });
+      // toast.success("Login Successful!", { autoClose: 800 });
       navigate("/", { replace: true });
     }
   }, [token, navigate]);
 
-  // 🔥 Show error message & conditionally reset UI
+  //  Show error message & conditionally reset UI
   useEffect(() => {
     if (error) {
       toast.error(error);
@@ -67,7 +67,7 @@ export default function Login() {
     }
   }, [error, errorType, dispatch]);
 
-  // 🔥 Show success + OTP debug info
+  // Show success + OTP debug info
   useEffect(() => {
     if (successMessage) toast.success(successMessage);
 

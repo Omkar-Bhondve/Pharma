@@ -1,235 +1,498 @@
-import React, { useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchUserProfile } from "../redux/slices/accountSlice";
+import { logout } from "../redux/slices/authSlice";
+import { toast } from "react-toastify";
+import {
+  MdDashboard,
+  MdPerson,
+  MdShoppingBag,
+  MdLocationOn,
+  MdLock,
+  MdLogout,
+  MdPhone,
+  MdEmail,
+  MdFavorite,
+  MdCheckCircle,
+  MdShoppingCart,
+  MdHome,
+  MdEdit,
+  MdDelete,
+  MdAdd,
+  MdSave,
+  MdSecurity,
+  MdCheck,
+  MdClose,
+  MdWavingHand,
+} from "react-icons/md";
+import "./Account.css";
 
 export default function Account() {
-    useEffect(() => {
-        const event = new Event('page-loaded');
-        window.dispatchEvent(event);
-    }, []);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState("dashboard");
 
+  // Get auth token from auth slice
+  const { token, refreshToken } = useSelector((state) => state.auth);
+
+  // Get user profile from account slice
+  const { profile, loading, error } = useSelector((state) => state.account);
+
+  useEffect(() => {
+    const event = new Event("page-loaded");
+    window.dispatchEvent(event);
+
+    // Check if user has any valid token (access or refresh) in Redux OR localStorage
+    const hasAccessToken = token || localStorage.getItem("token");
+    const hasRefreshToken =
+      refreshToken || localStorage.getItem("refreshToken");
+
+    if (!hasAccessToken && !hasRefreshToken) {
+      // No tokens at all - redirect to login
+      toast.error("Please login to access your account");
+      navigate("/login");
+      return;
+    }
+
+    // Fetch user profile - will auto-refresh if access token expired
+    if (!profile && !loading) {
+      dispatch(fetchUserProfile());
+    }
+  }, [dispatch, navigate, profile, loading]);
+
+  // Show error toast if there's an error
+  useEffect(() => {
+    if (error) {
+      toast.error(error);
+
+      // If session expired, redirect to login
+      if (
+        error.includes("Session expired") ||
+        error.includes("Authentication required")
+      ) {
+        dispatch(logout());
+        navigate("/login");
+      }
+    }
+  }, [error, dispatch, navigate]);
+
+  const handleLogout = () => {
+    dispatch(logout());
+    toast.success("Logged out successfully");
+    navigate("/login");
+  };
+
+  // Show loading state
+  if (loading && !profile) {
     return (
-        <>
-
-<div className="body-wrapper">
-
-
-
-    {/* WISHLIST AREA START */}
-    <div className="liton__wishlist-area mt-40 pb-70">
-        <div className="container">
-            <div className="row">
-                <div className="col-lg-12">
-                    {/* PRODUCT TAB AREA START */}
-                    <div className="ltn__product-tab-area">
-                        <div className="container">
-                            <div className="row">
-                                <div className="col-lg-4">
-                                    <div className="ltn__tab-menu-list mb-50">
-                                        <div className="nav">
-                                            <Link className="active show" data-bs-toggle="tab" to="#liton_tab_1_1">Dashboard <i className="fas fa-home"></i></Link>
-                                            <Link data-bs-toggle="tab" to="#liton_tab_1_2">Orders <i className="fas fa-file-alt"></i></Link>
-                                            <Link data-bs-toggle="tab" to="#liton_tab_1_3">Downloads <i className="fas fa-arrow-down"></i></Link>
-                                            <Link data-bs-toggle="tab" to="#liton_tab_1_4">address <i className="fas fa-map-marker-alt"></i></Link>
-                                            <Link data-bs-toggle="tab" to="#liton_tab_1_5">Account Details <i className="fas fa-user"></i></Link>
-                                            <Link to="/login">Logout <i className="fas fa-sign-out-alt"></i></Link>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="col-lg-8">
-                                    <div className="tab-content">
-                                        <div className="tab-pane fade active show" id="liton_tab_1_1">
-                                            <div className="ltn__myaccount-tab-content-inner">
-                                                <p>Hello <strong>UserName</strong> (not <strong>UserName</strong>? <small><Link to="/login-register">Log out</Link></small> )</p>
-                                                <p>From your account dashboard you can view your <span>recent orders</span>, manage your <span>shipping and billing addresses</span>, and <span>edit your password and account details</span>.</p>
-                                            </div>
-                                        </div>
-                                        <div className="tab-pane fade" id="liton_tab_1_2">
-                                            <div className="ltn__myaccount-tab-content-inner">
-                                                <div className="table-responsive">
-                                                    <table className="table">
-                                                        <thead>
-                                                            <tr>
-                                                                <th>Order</th>
-                                                                <th>Date</th>
-                                                                <th>Status</th>
-                                                                <th>Total</th>
-                                                                <th>Action</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                            <tr>
-                                                                <td>1</td>
-                                                                <td>Jun 22, 2019</td>
-                                                                <td>Pending</td>
-                                                                <td>$3000</td>
-                                                                <td><Link to="/cart">View</Link></td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td>2</td>
-                                                                <td>Nov 22, 2019</td>
-                                                                <td>Approved</td>
-                                                                <td>$200</td>
-                                                                <td><Link to="/cart">View</Link></td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td>3</td>
-                                                                <td>Jan 12, 2020</td>
-                                                                <td>On Hold</td>
-                                                                <td>$990</td>
-                                                                <td><Link to="/cart">View</Link></td>
-                                                            </tr>
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div className="tab-pane fade" id="liton_tab_1_3">
-                                            <div className="ltn__myaccount-tab-content-inner">
-                                                <div className="table-responsive">
-                                                    <table className="table">
-                                                        <thead>
-                                                            <tr>
-                                                                <th>Product</th>
-                                                                <th>Date</th>
-                                                                <th>Expire</th>
-                                                                <th>Download</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                            <tr>
-                                                                <td>Carsafe - Car Service PSD Template</td>
-                                                                <td>Nov 22, 2020</td>
-                                                                <td>Yes</td>
-                                                                <td><Link to="#"><i className="far fa-arrow-to-bottom mr-1"></i> Download File</Link></td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td>Carsafe - Car Service HTML Template</td>
-                                                                <td>Nov 10, 2020</td>
-                                                                <td>Yes</td>
-                                                                <td><Link to="#"><i className="far fa-arrow-to-bottom mr-1"></i> Download File</Link></td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td>Carsafe - Car Service WordPress Theme</td>
-                                                                <td>Nov 12, 2020</td>
-                                                                <td>Yes</td>
-                                                                <td><Link to="#"><i className="far fa-arrow-to-bottom mr-1"></i> Download File</Link></td>
-                                                            </tr>
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div className="tab-pane fade" id="liton_tab_1_4">
-                                            <div className="ltn__myaccount-tab-content-inner">
-                                                <p>The following addresses will be used on the checkout page by default.</p>
-                                                <div className="row">
-                                                    <div className="col-md-6 col-12 learts-mb-30">
-                                                        <h4>Billing Address <small><Link to="#">edit</Link></small></h4>
-                                                        <address>
-                                                            <p><strong>Alex Tuntuni</strong></p>
-                                                            <p>1355 Market St, Suite 900 <br />
-                                                                San Francisco, CA 94103</p>
-                                                            <p>Mobile: (123) 456-7890</p>
-                                                        </address>
-                                                    </div>
-                                                    <div className="col-md-6 col-12 learts-mb-30">
-                                                        <h4>Shipping Address <small><Link to="#">edit</Link></small></h4>
-                                                        <address>
-                                                            <p><strong>Alex Tuntuni</strong></p>
-                                                            <p>1355 Market St, Suite 900 <br />
-                                                                San Francisco, CA 94103</p>
-                                                            <p>Mobile: (123) 456-7890</p>
-                                                        </address>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div className="tab-pane fade" id="liton_tab_1_5">
-                                            <div className="ltn__myaccount-tab-content-inner">
-                                                <p>The following addresses will be used on the checkout page by default.</p>
-                                                <div className="ltn__form-box">
-                                                    <form action="#">
-                                                        <div className="row mb-50">
-                                                            <div className="col-md-6">
-                                                                <label>First name:</label>
-                                                                <input type="text" name="ltn__name" />
-                                                            </div>
-                                                            <div className="col-md-6">
-                                                                <label>Last name:</label>
-                                                                <input type="text" name="ltn__lastname" />
-                                                            </div>
-                                                            <div className="col-md-6">
-                                                                <label>Display Name:</label>
-                                                                <input type="text" name="ltn__lastname" placeholder="Ethan" />
-                                                            </div>
-                                                            <div className="col-md-6">
-                                                                <label>Display Email:</label>
-                                                                <input type="email" name="ltn__lastname" placeholder="example@example.com" />
-                                                            </div>
-                                                        </div>
-                                                        <fieldset>
-                                                            <legend>Password change</legend>
-                                                            <div className="row">
-                                                                <div className="col-md-12">
-                                                                    <label>Current password (leave blank to leave unchanged):</label>
-                                                                    <input type="password" name="ltn__name" />
-                                                                    <label>New password (leave blank to leave unchanged):</label>
-                                                                    <input type="password" name="ltn__lastname" />
-                                                                    <label>Confirm new password:</label>
-                                                                    <input type="password" name="ltn__lastname" />
-                                                                </div>
-                                                            </div>
-                                                        </fieldset>
-                                                        <div className="btn-wrapper">
-                                                            <button type="submit" className="btn theme-btn-1 btn-effect-1 text-uppercase">Save Changes</button>
-                                                        </div>
-                                                    </form>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    {/* PRODUCT TAB AREA END */}
-                </div>
-            </div>
+      <div className="loading-container">
+        <div className="loading-content">
+          <div className="loader-wrapper">
+            <div className="spinner-ring"></div>
+            <div className="spinner-ring spinner-ring-2"></div>
+            <div className="spinner-core"></div>
+          </div>
+          <h3 className="loading-text">Loading your account</h3>
+          <div className="loading-dots">
+            <span className="dot"></span>
+            <span className="dot"></span>
+            <span className="dot"></span>
+          </div>
+          <p className="loading-subtext">
+            Please wait while we fetch your details
+          </p>
         </div>
-    </div>
-    {/* WISHLIST AREA START */}
-
-    {/* CALL TO ACTION START (call-to-action-6) */}
-    <div className="ltn__call-to-action-area call-to-action-6 before-bg-bottom" data-bs-bg="img/1.jpg--">
-        <div className="container">
-            <div className="row">
-                <div className="col-lg-12">
-                    <div className="call-to-action-inner call-to-action-inner-6 ltn__secondary-bg position-relative text-center---">
-                        <div className="coll-to-info text-color-white">
-                            <h1>Buy medical disposable face mask <br /> to protect your loved ones</h1>
-                        </div>
-                        <div className="btn-wrapper">
-                            <Link className="btn btn-effect-3 btn-white" to="/shop">Explore Products <i className="icon-next"></i></Link>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    {/* CALL TO ACTION END */}
-
-    {/* FOOTER AREA START */}
-    
-</div>
-{/* Body main wrapper end */}
-
-
-    {/* All JS Plugins */}
-    
-    {/* Main JS */}
-    
-  
-
-        </>
+      </div>
     );
+  }
+
+  const menuItems = [
+    { id: "dashboard", icon: MdDashboard, label: "Dashboard" },
+    { id: "profile", icon: MdPerson, label: "My Profile" },
+    { id: "orders", icon: MdShoppingBag, label: "My Orders" },
+    { id: "addresses", icon: MdLocationOn, label: "Addresses" },
+    { id: "security", icon: MdLock, label: "Security" },
+  ];
+
+  return (
+    <div className="page-container">
+      <div className="container">
+        {/* Header Section */}
+        <div className="header">
+          <div className="header-content">
+            <div className="user-welcome">
+              <div className="avatar">
+                <span className="avatar-text">
+                  {profile?.full_name?.charAt(0) || "U"}
+                </span>
+              </div>
+              <div>
+                <h1 className="welcome-title">
+                  Welcome back, {profile?.full_name || "User"}!{" "}
+                  <MdWavingHand style={{ color: "#10b981" }} />
+                </h1>
+                <div className="user-meta">
+                  <span className="meta-item">
+                    <MdPhone /> {profile?.phone}
+                  </span>
+                  {profile?.email && (
+                    <span className="meta-item">
+                      <MdEmail /> {profile?.email}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+            <button className="logout-btn" onClick={handleLogout}>
+              <MdLogout /> Logout
+            </button>
+          </div>
+        </div>
+
+        {/* Main Content */}
+        <div className="main-content">
+          {/* Sidebar */}
+          <div className="sidebar">
+            {menuItems.map((item) => (
+              <button
+                key={item.id}
+                className={`nav-item ${activeTab === item.id ? "active" : ""}`}
+                onClick={() => setActiveTab(item.id)}
+              >
+                <span className="nav-icon">
+                  <item.icon />
+                </span>
+                <span>{item.label}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* Content Area */}
+          <div className="content-area">
+            {/* Dashboard Tab */}
+            {activeTab === "dashboard" && (
+              <div className="tab-content">
+                <h2 className="tab-title">
+                  <MdDashboard /> Dashboard Overview
+                </h2>
+
+                <div className="stats-grid">
+                  <div className="stat-card stat-card1">
+                    <div className="stat-icon">
+                      <MdShoppingBag />
+                    </div>
+                    <div>
+                      <h3 className="stat-number">0</h3>
+                      <p className="stat-label">Total Orders</p>
+                    </div>
+                  </div>
+
+                  <div className="stat-card stat-card2">
+                    <div className="stat-icon">
+                      <MdFavorite />
+                    </div>
+                    <div>
+                      <h3 className="stat-number">0</h3>
+                      <p className="stat-label">Wishlist</p>
+                    </div>
+                  </div>
+
+                  <div className="stat-card stat-card3">
+                    <div className="stat-icon">
+                      <MdLocationOn />
+                    </div>
+                    <div>
+                      <h3 className="stat-number">1</h3>
+                      <p className="stat-label">Addresses</p>
+                    </div>
+                  </div>
+
+                  <div className="stat-card stat-card4">
+                    <div className="stat-icon">
+                      <MdCheckCircle />
+                    </div>
+                    <div>
+                      <h3 className="stat-number">
+                        {profile?.is_active ? "Active" : "Inactive"}
+                      </h3>
+                      <p className="stat-label">Status</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="info-card">
+                  <h3 className="info-card-title">
+                    <MdPerson /> Account Information
+                  </h3>
+                  <div className="info-grid">
+                    <div className="info-item">
+                      <label className="info-label">Full Name</label>
+                      <p className="info-value">
+                        {profile?.full_name || "N/A"}
+                      </p>
+                    </div>
+                    <div className="info-item">
+                      <label className="info-label">Phone Number</label>
+                      <p className="info-value">{profile?.phone || "N/A"}</p>
+                    </div>
+                    <div className="info-item">
+                      <label className="info-label">Email Address</label>
+                      <p className="info-value">
+                        {profile?.email || "Not provided"}
+                      </p>
+                    </div>
+                    <div className="info-item">
+                      <label className="info-label">User Type</label>
+                      <p className="info-badge">
+                        {profile?.user_type || "N/A"}
+                      </p>
+                    </div>
+                    <div className="info-item">
+                      <label className="info-label">Phone Verified</label>
+                      <p
+                        className={
+                          profile?.phone_verified ? "verified" : "not-verified"
+                        }
+                      >
+                        {profile?.phone_verified ? (
+                          <>
+                            <MdCheck /> Verified
+                          </>
+                        ) : (
+                          <>
+                            <MdClose /> Not Verified
+                          </>
+                        )}
+                      </p>
+                    </div>
+                    <div className="info-item">
+                      <label className="info-label">Email Verified</label>
+                      <p
+                        className={
+                          profile?.email_verified ? "verified" : "not-verified"
+                        }
+                      >
+                        {profile?.email_verified ? (
+                          <>
+                            <MdCheck /> Verified
+                          </>
+                        ) : (
+                          <>
+                            <MdClose /> Not Verified
+                          </>
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Profile Tab */}
+            {activeTab === "profile" && (
+              <div className="tab-content">
+                <h2 className="tab-title">
+                  <MdPerson /> My Profile
+                </h2>
+
+                <div className="form-card">
+                  <form className="form">
+                    <div className="form-row">
+                      <div className="form-group">
+                        <label className="form-label">Full Name</label>
+                        <input
+                          type="text"
+                          defaultValue={profile?.full_name || ""}
+                          placeholder="Enter your full name"
+                          className="input"
+                        />
+                      </div>
+                      <div className="form-group">
+                        <label className="form-label">Phone Number</label>
+                        <input
+                          type="text"
+                          defaultValue={profile?.phone || ""}
+                          disabled
+                          className="input input-disabled"
+                        />
+                        <small className="form-hint">
+                          Phone number cannot be changed
+                        </small>
+                      </div>
+                    </div>
+
+                    <div className="form-row">
+                      <div className="form-group">
+                        <label className="form-label">Email Address</label>
+                        <input
+                          type="email"
+                          defaultValue={profile?.email || ""}
+                          placeholder="Enter your email"
+                          className="input"
+                        />
+                      </div>
+                      <div className="form-group">
+                        <label className="form-label">User Type</label>
+                        <input
+                          type="text"
+                          defaultValue={profile?.user_type || ""}
+                          disabled
+                          className="input input-disabled"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="form-actions">
+                      <button type="submit" className="btn-primary">
+                        <MdSave /> Save Changes
+                      </button>
+                      <button type="button" className="btn-secondary">
+                        Cancel
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            )}
+
+            {/* Orders Tab */}
+            {activeTab === "orders" && (
+              <div className="tab-content">
+                <h2 className="tab-title">
+                  <MdShoppingBag /> My Orders
+                </h2>
+
+                <div className="empty-state">
+                  <div className="empty-icon">
+                    <MdShoppingCart />
+                  </div>
+                  <h3 className="empty-title">No Orders Yet</h3>
+                  <p className="empty-text">
+                    You haven't placed any orders yet. Start shopping to see
+                    your orders here!
+                  </p>
+                  <Link to="/shop" className="btn-primary">
+                    <MdShoppingBag /> Start Shopping
+                  </Link>
+                </div>
+              </div>
+            )}
+
+            {/* Addresses Tab */}
+            {activeTab === "addresses" && (
+              <div className="tab-content">
+                <h2 className="tab-title">
+                  <MdLocationOn /> Saved Addresses
+                </h2>
+
+                <div className="addresses-grid">
+                  <div className="address-card">
+                    <div className="address-header">
+                      <h3 className="address-title">
+                        <MdHome /> Home
+                      </h3>
+                      <div className="address-actions">
+                        <button className="icon-btn">
+                          <MdEdit />
+                        </button>
+                        <button className="icon-btn">
+                          <MdDelete />
+                        </button>
+                      </div>
+                    </div>
+                    <div className="address-body">
+                      <p className="address-name">
+                        {profile?.full_name || "User Name"}
+                      </p>
+                      <p className="address-text">
+                        1355 Market St, Suite 900
+                        <br />
+                        San Francisco, CA 94103
+                      </p>
+                      <p className="address-phone">
+                        <MdPhone /> {profile?.phone || "N/A"}
+                      </p>
+                    </div>
+                    <div className="address-footer">
+                      <span className="default-badge">
+                        <MdCheck /> Default Address
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="add-address-card">
+                    <button className="add-address-btn">
+                      <div className="add-icon">
+                        <MdAdd />
+                      </div>
+                      <span>Add New Address</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Security Tab */}
+            {activeTab === "security" && (
+              <div className="tab-content">
+                <h2 className="tab-title">
+                  <MdLock /> Security Settings
+                </h2>
+
+                <div className="security-card">
+                  <h3 className="security-title">
+                    <MdLock /> Change Password
+                  </h3>
+                  <form className="security-form">
+                    <div className="form-group">
+                      <label className="form-label">Current Password</label>
+                      <input
+                        type="password"
+                        placeholder="Enter current password"
+                        className="input"
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label">New Password</label>
+                      <input
+                        type="password"
+                        placeholder="Enter new password"
+                        className="input"
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label">Confirm New Password</label>
+                      <input
+                        type="password"
+                        placeholder="Confirm new password"
+                        className="input"
+                      />
+                    </div>
+                    <button type="submit" className="btn-primary">
+                      <MdLock /> Update Password
+                    </button>
+                  </form>
+                </div>
+
+                <div className="security-card">
+                  <h3 className="security-title">
+                    <MdSecurity /> Two-Factor Authentication
+                  </h3>
+                  <p className="security-text">
+                    Add an extra layer of security to your account
+                  </p>
+                  <button className="btn-secondary">
+                    <MdPhone /> Enable 2FA
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
+
+// Styles moved to Account.css

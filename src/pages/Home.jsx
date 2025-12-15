@@ -1,12 +1,9 @@
 import React, { useEffect } from "react";
-import { Link } from "react-router-dom";
 import Slider from "../components/sections/Slider";
 import SubCategorySlider from "../components/sections/SubCategorySlider";
 import HealthConcernSlider from "../components/sections/HealthConcernSlider";
 import HealthCheckup from "../components/sections/HealthCheckup";
-import SliderOne from "../components/sections/SliderOne";
 import CategoryArea from "../components/sections/CategoryArea";
-// import Banner from "./Banner";
 export default function Home() {
   useEffect(() => {
     const event = new Event("page-loaded");

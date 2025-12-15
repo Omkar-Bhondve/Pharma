@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchProducts } from "../redux/slices/productSlice";
 import { addToCart } from "../redux/slices/cartSlice";
-import { addToWishlist } from "../redux/slices/wishlistSlice";
 import { toast } from "react-toastify";
 
 export default function Shop() {
@@ -19,11 +18,6 @@ export default function Shop() {
   const handleAddToCart = (product) => {
     dispatch(addToCart(product));
     toast.success(`Added ${product.title} to cart!`);
-  };
-
-  const handleAddToWishlist = (product) => {
-    dispatch(addToWishlist(product));
-    toast.success(`Added ${product.title} to wishlist!`);
   };
 
   return (

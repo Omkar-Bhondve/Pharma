@@ -47,9 +47,12 @@ export const verifyOtp = createAsyncThunk(
         return rejectWithValue(result.message || "Invalid OTP");
       }
 
-      // Save access token
+      // Save both access and refresh tokens
       const accessToken = result?.data?.tokens?.accessToken;
+      const refreshToken = result?.data?.tokens?.refreshToken;
+
       if (accessToken) localStorage.setItem("token", accessToken);
+      if (refreshToken) localStorage.setItem("refreshToken", refreshToken);
 
       return result;
     } catch (error) {
@@ -85,6 +88,75 @@ export const resendOtp = createAsyncThunk(
 );
 
 // =======================
+// REFRESH TOKEN
+// =======================
+export const refreshToken = createAsyncThunk(
+  "auth/refreshToken",
+  async (_, { rejectWithValue }) => {
+    try {
+      const refreshTokenValue = localStorage.getItem("refreshToken");
+
+      if (!refreshTokenValue) {
+        return rejectWithValue(
+          "No refresh token available. Please login again."
+        );
+      }
+
+      const response = await fetch(`${BASE_URL}/auth/refresh-token`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${refreshTokenValue}`,
+        },
+        body: JSON.stringify({ refreshToken: refreshTokenValue }),
+      });
+
+      let result;
+      try {
+        result = await response.json();
+      } catch (parseError) {
+        return rejectWithValue("Invalid response from server");
+      }
+
+      if (!response.ok || result.success === false) {
+        // Only clear tokens if refresh token is actually invalid (401/403)
+        if (response.status === 401 || response.status === 403) {
+          localStorage.removeItem("token");
+          localStorage.removeItem("refreshToken");
+        }
+
+        return rejectWithValue(
+          result.message || "Failed to refresh token. Please login again."
+        );
+      }
+
+      // Save new tokens
+      const newAccessToken = result?.data?.tokens?.accessToken;
+      const newRefreshToken = result?.data?.tokens?.refreshToken;
+
+      if (newAccessToken) {
+        localStorage.setItem("token", newAccessToken);
+      }
+
+      if (newRefreshToken) {
+        localStorage.setItem("refreshToken", newRefreshToken);
+      }
+
+      return result;
+    } catch (error) {
+      // Only clear tokens on network errors that indicate the refresh token is invalid
+      // Don't clear on temporary network issues
+      if (!error.message.includes("Failed to fetch")) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("refreshToken");
+      }
+
+      return rejectWithValue(error.message || "Token refresh failed");
+    }
+  }
+);
+
+// =======================
 // SLICE
 // =======================
 const authSlice = createSlice({
@@ -92,10 +164,11 @@ const authSlice = createSlice({
   initialState: {
     user: null,
     token: localStorage.getItem("token") || null,
+    refreshToken: localStorage.getItem("refreshToken") || null,
     loading: false,
     otpSent: false,
     error: null,
-    errorType: null, // 'requestOtp' | 'verifyOtp' | 'resendOtp'
+    errorType: null, // 'requestOtp' | 'verifyOtp' | 'resendOtp' | 'refreshToken'
     successMessage: null,
     receivedOtp: null,
   },
@@ -104,8 +177,10 @@ const authSlice = createSlice({
     logout: (state) => {
       state.user = null;
       state.token = null;
+      state.refreshToken = null;
       state.otpSent = false;
       localStorage.removeItem("token");
+      localStorage.removeItem("refreshToken");
     },
     resetAuth: (state) => {
       state.loading = false;
@@ -147,10 +222,11 @@ const authSlice = createSlice({
         state.loading = false;
         state.successMessage = action.payload.message;
 
-        // 🔥 Correct token path based on your backend
+        // Save both access and refresh tokens
         state.token = action.payload?.data?.tokens?.accessToken || null;
+        state.refreshToken = action.payload?.data?.tokens?.refreshToken || null;
 
-        // 🔥 Save user
+        // Save user
         state.user = action.payload?.data?.user || null;
 
         state.otpSent = false;
@@ -178,6 +254,33 @@ const authSlice = createSlice({
         state.loading = false;
         state.error = action.payload;
         state.errorType = "resendOtp";
+      })
+
+      // REFRESH TOKEN
+      .addCase(refreshToken.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(refreshToken.fulfilled, (state, action) => {
+        state.loading = false;
+
+        // Update tokens in state
+        state.token = action.payload?.data?.tokens?.accessToken || state.token;
+        state.refreshToken =
+          action.payload?.data?.tokens?.refreshToken || state.refreshToken;
+
+        state.successMessage = "Session refreshed successfully";
+        state.error = null;
+      })
+      .addCase(refreshToken.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+        state.errorType = "refreshToken";
+
+        // Clear tokens and user on refresh failure
+        state.token = null;
+        state.refreshToken = null;
+        state.user = null;
       });
   },
 });
